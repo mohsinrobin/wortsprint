@@ -1,0 +1,29 @@
+# Decisions
+
+One file per decision: context, decision, alternatives rejected, why. "Why" comes from the
+owner's own answers, commit messages or code comments. Where no reason was recorded, the
+file says so instead of guessing.
+
+Status is **Built** (the code does this today) or **Decided, not built** (the owner wants
+it; the code does not do it yet and WEAKNESSES.md tracks the gap).
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-local-first-no-backend.md) | No accounts, no backend, no analytics; progress stays in the browser | Built |
+| [0002](0002-noun-articles-required.md) | A noun typed without the right article is wrong | Built |
+| [0003](0003-english-only-for-now.md) | English meanings and interface only; other languages later | Built |
+| [0004](0004-hand-written-situations.md) | Three hand-written situations for every bundled word | Built |
+| [0005](0005-mixed-levels-fixed-order.md) | 20-word levels that mix word types in one fixed order | Built |
+| [0006](0006-two-themes.md) | Two themes, Schulheft and Fahrplan | Built |
+| [0007](0007-no-admin-tools-in-app.md) | No import, editing or backup in the app; leftover code gets deleted | Built, cleanup pending |
+| [0008](0008-free-tier-and-premium.md) | First 5 levels and 5 Mutproben free and open in any order; paying unlocks all | Built, payment missing |
+| [0009](0009-mutprobe.md) | Mutprobe: 50 fixed hard tests, three lives, warn but never lock | Built |
+| [0010](0010-stand-in-answers-and-letter-clue.md) | Accept a fitting other word; show a letter clue when words overlap | Built |
+| [0011](0011-privacy-and-operator-details.md) | Privacy page, bundled fonts, name and public email only | Built |
+| [0012](0012-content-updates.md) | Content fixes reach existing installs without losing progress or moving words | Decided, not built |
+| [0013](0013-offline-install.md) | The app works fully offline and installs on Android and iPhone | Decided, not built |
+| [0014](0014-tuning-values-in-one-config.md) | All tuning values live in one commented config file | Decided, not built |
+| [0015](0015-branch-workflow.md) | Work on branches; merging to `main` deploys to testers | In force |
+| [0016](0016-reset-instead-of-backup.md) | "Reset progress" is the only data control; no backup | Built |
+
+To add one: copy the layout of an existing file, use the next number, add a row here.
