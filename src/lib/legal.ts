@@ -9,4 +9,7 @@ export const OPERATOR = {
 export const operatorComplete = Object.values(OPERATOR).every((v) => v.trim() !== '');
 
 /** Last change of the privacy policy, shown on the page. */
-export const PRIVACY_UPDATED = '4 November 2026';
+export const PRIVACY_UPDATED = '17 November 2026';
+
+/** A link that opens the learner's own mail app, addressed to the operator. Nothing is sent by the app. */
+export const mailto = (subject: string, body = '') => `mailto:${OPERATOR.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

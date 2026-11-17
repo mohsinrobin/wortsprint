@@ -14,6 +14,7 @@ import { MutprobeDetail, MutprobeList } from './screens/Mutprobe';
 import { SettingsScreen } from './screens/Settings';
 import { PrivacyPage } from './screens/Legal';
 import { Welcome } from './screens/Welcome';
+import { PremiumPage } from './screens/Premium';
 import { Play } from './play/Play';
 import { levelFromXp, streakOf } from './engine/stats';
 
@@ -80,6 +81,7 @@ export default function App() {
   if (section === 'library') screen = <Library />;
   else if (section === 'settings') screen = <SettingsScreen />;
   else if (section === 'privacy') screen = <PrivacyPage />;
+  else if (section === 'premium') screen = <PremiumPage />;
   else if (section === 'mutprobe' && id !== undefined) screen = <MutprobeDetail index={Number(id)} />;
   else if (section === 'mutprobe') screen = <MutprobeList />;
   else if (section === 'c' && id && sub === 'l' && levelIdx !== undefined) screen = <LevelView collectionId={id} index={Number(levelIdx)} />;
@@ -115,7 +117,7 @@ function Logo() {
 /** The nav tab a route belongs to: sub-pages light up their parent tab. */
 function navKey(section: string) {
   if (section === 'c' || section === 'mutprobe') return 'library';
-  if (section === 'privacy') return 'settings';
+  if (section === 'privacy' || section === 'premium') return 'settings';
   return section;
 }
 

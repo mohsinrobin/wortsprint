@@ -77,6 +77,10 @@ export function PrivacyPage() {
           <p>“Challenge a friend” opens your device's own share menu, or copies a short text. Nothing is sent unless you choose where to share it.</p>
         </Section>
 
+        <Section title="Writing to us">
+          <p>“Send feedback” and “Tell me when it is ready” open your own mail app with a draft. Nothing is sent unless you send it. If you do, we receive your email address and your message, and use them only to answer you or to tell you once about Premium. Legal basis: Art. 6(1)(f) GDPR, our legitimate interest in answering you. Ask us at any time and we delete your message.</p>
+        </Section>
+
         <Section title="Your rights">
           <p>
             You have the right to access, correct and delete your personal data, to restrict or object to its processing, and to data portability (Art. 15–21 GDPR). You can also complain to a data protection supervisory authority. Since we keep no personal data on our own servers, a request would concern only the hosting data described above. Contact us using the details above.
