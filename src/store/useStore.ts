@@ -99,10 +99,24 @@ interface State {
 
 // --- persistence helpers -------------------------------------------------
 
-const timers: Record<string, ReturnType<typeof setTimeout>> = {};
+const pending = new Map<string, { fn: () => void; timer: ReturnType<typeof setTimeout> }>();
 function debounce(key: string, fn: () => void, ms = 400) {
-  clearTimeout(timers[key]);
-  timers[key] = setTimeout(fn, ms);
+  clearTimeout(pending.get(key)?.timer);
+  pending.set(key, { fn, timer: setTimeout(() => (pending.delete(key), fn()), ms) });
+}
+
+/** Write everything still waiting (settings), when the page is hidden or closed. */
+function flushSaves() {
+  for (const p of pending.values()) {
+    clearTimeout(p.timer);
+    p.fn();
+  }
+  pending.clear();
+}
+if (typeof document !== 'undefined') {
+  // Phones rarely fire "unload"; hidden is the last moment that reliably runs.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flushSaves());
+  window.addEventListener('pagehide', flushSaves);
 }
 
 function mergeBundledSituations(stored: Word[], fresh: Word[]): Word[] {
@@ -133,11 +147,13 @@ export const useStore = create<State>((set, get) => {
   const persist = {
     collections: () => debounce('collections', () => db.saveCollections(get().collections)),
     words: (id: string) => debounce(`words:${id}`, () => db.saveWords(id, get().words[id] ?? [])),
-    progress: () => debounce('progress', () => db.saveProgress(get().progress), 600),
-    levels: () => debounce('levels', () => db.saveLevels(get().levels)),
-    challenges: () => debounce('challenges', () => db.saveChallenges(get().challenges)),
+    // Learning state is written at once: a write that only starts while the page
+    // is closing is dropped by the browser, and people close the app right after an answer.
+    progress: () => void db.saveProgress(get().progress),
+    levels: () => void db.saveLevels(get().levels),
+    challenges: () => void db.saveChallenges(get().challenges),
     settings: () => debounce('settings', () => db.saveSettings(get().settings)),
-    profile: () => debounce('profile', () => db.saveProfile(get().profile)),
+    profile: () => void db.saveProfile(get().profile),
   };
 
   const setWords = (id: string, list: Word[]) => {
@@ -165,20 +181,27 @@ export const useStore = create<State>((set, get) => {
 
       if (!snap.collections) {
         // First run: install the bundled lists, downloaded side by side so a phone waits for one round trip, not four.
-        const lists = await Promise.all(bundles.map((b) => db.fetchBundle(b.id)));
+        const lists = await Promise.allSettled(bundles.map((b) => db.fetchBundle(b.id)));
+        // Nothing arrived (no network on the first visit): save nothing, so the app can show Retry.
+        if (!lists.some((l) => l.status === 'fulfilled')) throw new Error('Could not download the word lists');
         for (const [i, b] of bundles.entries()) {
-          words[b.id] = lists[i];
+          const l = lists[i];
+          // A list that failed comes back on the next start through the "missing list" branch below.
+          if (l.status !== 'fulfilled') continue;
+          words[b.id] = l.value;
           versions[b.id] = b.version;
           collections.push({ id: b.id, name: b.name, description: b.description, createdAt: Date.now(), bundled: true });
           await db.saveWords(b.id, words[b.id]);
         }
         await db.saveCollections(collections);
       } else {
-        // A bundled list the user no longer has (deleting was possible in
-        // early test builds) comes back, with its progress untouched.
+        // A bundled list the user does not have (a failed first download, or
+        // deleted in an early test build) comes back, with its progress untouched.
         for (const b of bundles) {
           if (collections.some((c) => c.id === b.id)) continue;
-          words[b.id] = words[b.id]?.length ? words[b.id] : await db.fetchBundle(b.id);
+          const list = words[b.id]?.length ? words[b.id] : await db.fetchBundle(b.id).catch(() => null);
+          if (!list) continue;
+          words[b.id] = list;
           versions[b.id] = b.version;
           collections = [...collections, { id: b.id, name: b.name, description: b.description, createdAt: Date.now(), bundled: true }];
           await db.saveWords(b.id, words[b.id]);
@@ -187,7 +210,10 @@ export const useStore = create<State>((set, get) => {
         // Newer bundle (e.g. more situations): merge without touching edits.
         for (const b of bundles) {
           if (!words[b.id] || versions[b.id] === b.version) continue;
-          words[b.id] = mergeBundledSituations(words[b.id], await db.fetchBundle(b.id));
+          // A failed download keeps the old version number, so the next start tries again.
+          const fresh = await db.fetchBundle(b.id).catch(() => null);
+          if (!fresh) continue;
+          words[b.id] = mergeBundledSituations(words[b.id], fresh);
           versions[b.id] = b.version;
           await db.saveWords(b.id, words[b.id]);
         }

@@ -313,6 +313,15 @@ describe('stats', () => {
     expect(currentStreak([d(2)], now)).toBe(0);
   });
 
+  it('counts each calendar day once across a clock change', () => {
+    // 25 October 2026 has 25 hours in Germany; late in the evening a 24-hour step lands on the same date twice.
+    const at = (day: number) => new Date(2026, 9, day, 23, 30).getTime();
+    expect(currentStreak([24, 25, 26].map((d) => localDay(at(d))), at(26))).toBe(3);
+    // 29 March 2026 has 23 hours; just after midnight a 24-hour step skips a date.
+    const early = (day: number) => new Date(2026, 2, day, 0, 30).getTime();
+    expect(currentStreak([28, 29, 30].map((d) => localDay(early(d))), early(30))).toBe(3);
+  });
+
   it('selects due words first, most urgent first', () => {
     const now = 10 * DAY;
     const p = (id: string, due: number, incorrect: number) => ({ ...emptyProgress(id), encounters: 4, correct: 4 - incorrect, incorrect, due, strength: 50 });

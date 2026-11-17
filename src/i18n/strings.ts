@@ -5,6 +5,8 @@ const en = {
   navLibrary: 'Library',
   navSettings: 'Settings',
   loading: 'Loading your vocabulary…',
+  loadFailed: 'The word lists could not be downloaded. Check your connection and try again.',
+  retry: 'Try again',
 
   // dashboard
   continueLearning: 'Continue learning',
@@ -279,7 +281,7 @@ const en = {
   rule_noLearn: 'No learning step, no hints',
   rule_timer: 'Hard timers, whatever your settings',
   rule_lives: 'Three mistakes and you are out',
-  rule_order: 'Pass one to open the next',
+  rule_order: 'Tests 1–5 are open in any order',
   readyPct: '{n}% ready',
   wordsKnown: 'You know {k} of these {total} words.',
   mutprobeWarn: 'Most people fail below 60%. Still want to try?',

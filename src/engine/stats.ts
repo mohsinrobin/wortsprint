@@ -7,16 +7,22 @@ export function localDay(ts: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** The calendar day before or after `ts`. Steps by date, not by 24 hours, so clock changes cannot skip or repeat a day. */
+export function shiftDay(ts: number, days: number): number {
+  const d = new Date(ts);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
+
 /** Consecutive practice days ending today (or yesterday, so it survives until midnight). */
 export function currentStreak(days: string[], now: number): number {
   const set = new Set(days);
-  const dayMs = 86400000;
   let cursor = now;
-  if (!set.has(localDay(cursor))) cursor -= dayMs;
+  if (!set.has(localDay(cursor))) cursor = shiftDay(cursor, -1);
   let n = 0;
   while (set.has(localDay(cursor))) {
     n++;
-    cursor -= dayMs;
+    cursor = shiftDay(cursor, -1);
   }
   return n;
 }
