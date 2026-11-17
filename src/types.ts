@@ -130,6 +130,8 @@ export interface Profile {
   jokers: number;
   /** Days a Joker covered. They keep a streak alive but do not count towards it. */
   frozenDays: string[];
+  /** The latest scored Tagesquiz: its day and one mark per question ("1" right, "0" wrong). */
+  quiz?: { day: string; marks: string };
 }
 
 export interface RecentSession {

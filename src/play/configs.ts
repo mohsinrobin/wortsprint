@@ -78,3 +78,8 @@ export function continueTarget(levelsByCollection: { levels: Level[]; name: stri
 export function challengePlay(index: number): PlayConfig {
   return { title: `Mutprobe ${index + 1}`, mode: { type: 'challenge' }, wordIds: CHALLENGES[index] ?? [], challenge: index, returnTo: '/mutprobe' };
 }
+
+/** The Tagesquiz of a local day. */
+export function quizPlay(words: Word[], day: string): PlayConfig {
+  return { title: 'Tagesquiz', mode: { type: 'quiz' }, wordIds: words.map((w) => w.id), daily: day, returnTo: '/' };
+}

@@ -90,8 +90,9 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const word = item ? wordById(item.wordId) : undefined;
   const isChallenge = mode.type === 'challenge';
   const isBoss = mode.type === 'boss';
+  const isQuiz = mode.type === 'quiz';
   const exam = isBoss || isChallenge;
-  const timed = mode.type === 'speed' || exam;
+  const timed = mode.type === 'speed' || exam || isQuiz;
   const canPause = !timed;
   // Mutprobe always runs on the Hard timers, whatever the settings say.
   const limitMs = !item ? 0 : isChallenge ? DIFFICULTY_TIMERS.hard[item.kind] * 1000 : timeLimitMs(settings, item.kind, isBoss);
@@ -210,9 +211,9 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
       fb.xp = xpFor(question.kind, fb.ok, fast, Math.min(mult, 2));
       setXp((x) => x + fb.xp);
 
-      // Another fitting word says nothing about this one; Mutprobe only
-      // updates words the learner has met before.
-      const recordable = isChallenge ? !!useStore.getState().progress[word.id]?.encounters : true;
+      // Another fitting word says nothing about this one; Mutprobe and the
+      // Tagesquiz only update words the learner has met before.
+      const recordable = isChallenge || isQuiz ? !!useStore.getState().progress[word.id]?.encounters : true;
       if (!fb.ok && isChallenge) setLives((l) => Math.max(0, l - 1));
       if (fb.verdict !== 'synonym' && recordable) {
         recordAnswer(word.id, {
@@ -227,7 +228,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
       sfx(fb.ok ? 'correct' : 'wrong', settings.sound);
       setFeedback(fb);
     },
-    [question, word, feedback, paused, limitMs, input, settings, allWords, mode.type, combo, recordAnswer, hint, isChallenge],
+    [question, word, feedback, paused, limitMs, input, settings, allWords, mode.type, combo, recordAnswer, hint, isChallenge, isQuiz],
   );
 
   const advance = useCallback(() => {
@@ -290,7 +291,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
         </button>
         <div className="flex-1">
           <div className="mb-1.5 flex items-baseline justify-between text-sm font-semibold">
-            <span className={exam ? 'text-pen' : 'text-ink'}>{isChallenge ? 'Mutprobe' : isBoss ? t('stage_boss') : t(KIND_LABEL[item.kind] as never)}</span>
+            <span className={exam ? 'text-pen' : 'text-ink'}>{isChallenge ? 'Mutprobe' : isQuiz ? 'Tagesquiz' : isBoss ? t('stage_boss') : t(KIND_LABEL[item.kind] as never)}</span>
             <span className="text-pencil">
               {prog.done}/{prog.total}
             </span>

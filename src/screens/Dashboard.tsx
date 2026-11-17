@@ -14,6 +14,7 @@ import { memoryState } from '../engine/srs';
 import { levelFromXp, overview, selectReview, selectWeak, streakOf } from '../engine/stats';
 import { DayCard } from '../components/DayCard';
 import { Activity } from '../components/Activity';
+import { QuizCard, WordOfDay } from '../components/Daily';
 import { continueTarget, ladderPlay, stagePlay } from '../play/configs';
 import type { MemoryState, Word } from '../types';
 
@@ -136,6 +137,12 @@ export function Dashboard() {
       </section>
 
       </div>
+
+      {/* New every day. Below the main column on phones, under the day card on wide screens. */}
+      <aside className="space-y-4 lg:col-start-2 lg:row-start-2">
+        <QuizCard />
+        <WordOfDay />
+      </aside>
 
       {/* Statistics, folded away so the first screen stays about what to do next. */}
       <details className="card group overflow-hidden lg:col-span-2">

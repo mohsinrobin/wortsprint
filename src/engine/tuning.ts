@@ -13,3 +13,6 @@ export const JOKER_MAX = 2;
 
 /** Days of history kept per learner (practice days, XP per day). */
 export const DAY_HISTORY = 400;
+
+/** Questions in the Tagesquiz. */
+export const QUIZ_SIZE = 10;

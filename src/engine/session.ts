@@ -16,7 +16,9 @@ export type SessionMode =
   /** Speed challenge: fixed list, no repeats. */
   | { type: 'speed' }
   /** Mutprobe: like the boss (mixed formats, each word once), with lives. */
-  | { type: 'challenge' };
+  | { type: 'challenge' }
+  /** Tagesquiz: the given order, each word once, multiple choice only. */
+  | { type: 'quiz' };
 
 export interface SessionItem {
   wordId: string;
@@ -88,6 +90,10 @@ export function createSession(o: CreateOptions): SessionState {
       queue = order.map((wordId, i) => ({ wordId, kind: kinds[i], attemptNo: 0 }));
       break;
     }
+    case 'quiz':
+      // Not shuffled: everyone gets the same questions in the same order.
+      queue = o.wordIds.map((wordId, i) => ({ wordId, kind: i % 2 ? ('reverse' as const) : ('meaning' as const), attemptNo: 0 }));
+      break;
     case 'speed':
       queue = [...order, ...(o.extra ?? [])].map((wordId) => ({ wordId, kind: 'speed' as const, attemptNo: 0 }));
       queue = spreadDuplicates(queue);
@@ -182,7 +188,7 @@ export interface SessionProgress {
 }
 
 export function sessionProgress(s: SessionState): SessionProgress {
-  if (s.mode.type === 'boss' || s.mode.type === 'speed' || s.mode.type === 'challenge') {
+  if (s.mode.type !== 'stage' && s.mode.type !== 'ladder') {
     return { done: s.history.length, total: s.history.length + s.queue.length };
   }
   const pending = new Set(s.queue.map((q) => q.wordId));

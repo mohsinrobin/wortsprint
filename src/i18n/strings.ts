@@ -306,6 +306,13 @@ const en = {
   startLearning: 'Start learning',
   welcomeNote: 'Free to start. No account. Your progress stays on this device.',
 
+  // Tagesquiz
+  quizIntro: '{n} words, the same for everyone today. Multiple choice, one try each.',
+  quizStart: 'Play the Tagesquiz',
+  quizDone: 'Done for today. A new quiz arrives at midnight.',
+  quizScore: '{n} of {total} right',
+  quizPractice: 'Your first run today is the one that counts. This one was practice.',
+
   // Mutprobe (challenge)
   challenge: 'Challenge',
   mutprobeTagline: 'Think you know your German? Prove it.',

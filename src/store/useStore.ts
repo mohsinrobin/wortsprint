@@ -9,6 +9,7 @@ import { applySessionToLevel, buildLevels, checkMastery, emptyLevelProgress, eva
 import type { SessionMode, SessionSummary } from '../engine/session';
 import { applyJokers, localDay, logSession, newBadges, overview, streakOf } from '../engine/stats';
 import { DEFAULT_DAILY_GOAL } from '../engine/tuning';
+import { quizMarks } from '../engine/daily';
 import { challengePassed, type ChallengeResult } from '../engine/challenge';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -52,6 +53,8 @@ export interface PlayConfig {
   extra?: string[];
   /** Mutprobe number (0-based) for challenge runs. */
   challenge?: number;
+  /** Local day of the Tagesquiz this run plays. */
+  daily?: string;
   /** Where "back" goes after the session. */
   returnTo: string;
 }
@@ -409,6 +412,8 @@ export const useStore = create<State>((set, get) => {
         totalMs: s.profile.totalMs + summary.avgMs * summary.correct,
         recent: [{ at: now, title: config.title, accuracy: summary.accuracy, answered: summary.answered, xp }, ...s.profile.recent].slice(0, 12),
       };
+      // Only the first Tagesquiz run of a day is scored; later runs are practice.
+      if (config.daily && profile.quiz?.day !== config.daily) profile.quiz = { day: config.daily, marks: quizMarks(summary.words.map((w) => w.firstTry)) };
       const streak = streakOf(profile, now);
       const goal = s.settings.dailyGoal;
       const ov = overview(s.allWords(), s.progress, now);

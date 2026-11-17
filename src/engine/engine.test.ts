@@ -9,6 +9,7 @@ import { buildQuestion, pickDistractors } from './questions';
 import { createRng } from './rng';
 import { applyJokers, currentStreak, localDay, logSession, overview, reviewForecast, selectReview, shiftDay, weekOf } from './stats';
 import type { Profile } from '../types';
+import { quizMarks, quizShare, quizWords, wordOfDay } from './daily';
 import { pickSituation, templateSituations } from './situations';
 
 function word(de: string, en: string, pos?: Word['pos'], i = 0): Word {
@@ -377,6 +378,41 @@ describe('stats', () => {
     const sel = selectReview([apfel, muede, strasse], progress, now, 5);
     expect(sel[0].id).toBe(muede.id);
     expect(sel.map((w) => w.id)).not.toContain(strasse.id);
+  });
+});
+
+describe('tagesquiz', () => {
+  const list = (id: string, n: number): Word[] => Array.from({ length: n }, (_, i) => ({ ...word(`Wort${id}${i}`, `meaning ${i}`, i % 7 === 0 ? 'pronoun' : 'verb', i), id: `${id}-${i}`, collectionId: id }));
+  const words = { a1: list('a1', 140), a2: list('a2', 140), b1: list('b1', 140), extra: list('extra', 140) };
+
+  it('gives everyone the same ten free words for a day, and other words the next day', () => {
+    const today = quizWords(words, '2026-11-17');
+    expect(today).toHaveLength(10);
+    expect(new Set(today.map((w) => w.id)).size).toBe(10);
+    expect(quizWords(words, '2026-11-17').map((w) => w.id)).toEqual(today.map((w) => w.id));
+    expect(quizWords(words, '2026-11-18').map((w) => w.id)).not.toEqual(today.map((w) => w.id));
+    // Free levels only (the first 100 words of a list), never Extra, never pronouns.
+    for (const w of today) {
+      expect(w.order).toBeLessThan(100);
+      expect(w.collectionId).not.toBe('extra');
+      expect(w.pos).toBe('verb');
+    }
+    expect(wordOfDay(words, '2026-11-17')?.id).toBe(wordOfDay(words, '2026-11-17')?.id);
+  });
+
+  it('asks each word once, in the given order, as multiple choice', () => {
+    const ids = quizWords(words, '2026-11-17').map((w) => w.id);
+    let s = createSession({ mode: { type: 'quiz' }, wordIds: ids, seed: 3 });
+    expect(s.queue.map((q) => q.wordId)).toEqual(ids);
+    expect(new Set(s.queue.map((q) => q.kind))).toEqual(new Set(['meaning', 'reverse']));
+    while (!isFinished(s)) s = answerCurrent(s, { correct: false, ms: 9000, limitMs: 8000, typed: false });
+    expect(s.history).toHaveLength(10);
+  });
+
+  it('shares the score as squares without the answers', () => {
+    const marks = quizMarks([true, true, false, true]);
+    expect(marks).toBe('1101');
+    expect(quizShare('2026-11-17', marks, 'https://example.org/')).toBe('WortSprint Tagesquiz 17.11.2026: 3/4\n🟩🟩🟥🟩\nhttps://example.org/');
   });
 });
 

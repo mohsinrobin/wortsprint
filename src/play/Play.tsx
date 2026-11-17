@@ -11,6 +11,8 @@ import { ArrowLeft, Cards, ShareNetwork, Sparkle, SpeakerHigh, X } from '@phosph
 import { GermanWord, gradeFor, StateBadge } from '../components/ui';
 import { BadgeIcon } from '../components/icons';
 import { DayCard } from '../components/DayCard';
+import { appUrl, QuizMarks, shareText } from '../components/Daily';
+import { quizMarks, quizShare } from '../engine/daily';
 import { Ring, Stamp, Tick } from '../components/marks';
 import { SessionRunner, type RunnerResult } from './SessionRunner';
 import { summarize, type AnswerRecord, type SessionSummary } from '../engine/session';
@@ -246,17 +248,11 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
   const isChallenge = ch !== undefined;
   const examPassed = boss ? boss.passed : isChallenge ? !!result.challengePassed : undefined;
   const [shared, setShared] = useState(false);
+  const marks = config.daily ? quizMarks(summary.words.map((w) => w.firstTry)) : '';
+  const quizScored = useStore((s) => s.profile.quiz?.marks === marks);
   const share = async () => {
-    const text = `${t('shareText', { n: (ch ?? 0) + 1, c: summary.correct, total: config.wordIds.length })} ${location.origin}${location.pathname}`;
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        setShared(true);
-      }
-    } catch {
-      // Share sheet dismissed.
-    }
+    const url = appUrl();
+    setShared(await shareText(config.daily ? quizShare(config.daily, marks, url) : `${t('shareText', { n: (ch ?? 0) + 1, c: summary.correct, total: config.wordIds.length })} ${url}`));
   };
 
   const practice = summary.needsPractice.map((id) => wordById(id)).filter((w): w is Word => !!w);
@@ -290,6 +286,12 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
           </div>
           {examPassed !== undefined && <Stamp tone={examPassed ? 'ok' : 'pen'}>{examPassed ? 'Bestanden!' : 'Nochmal!'}</Stamp>}
         </div>
+        {config.daily && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <QuizMarks marks={marks} />
+            {!quizScored && <p className="max-w-xs text-sm text-pencil">{t('quizPractice')}</p>}
+          </div>
+        )}
         {boss && <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">{boss.passed ? t(nextLevelPremium ? 'bossPassedPremium' : 'bossPassed') : t('bossFailed')}</p>}
         {isChallenge && (
           <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">
@@ -363,8 +365,8 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
             {nextChallengePremium && <Sparkle size={18} weight="fill" aria-hidden />} Mutprobe {ch + 2}
           </button>
         )}
-        {isChallenge && examPassed && (
-          <button className="btn-ghost flex-1" onClick={share}>
+        {((isChallenge && examPassed) || config.daily) && (
+          <button className={`${config.daily ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={share}>
             <ShareNetwork size={18} weight="bold" aria-hidden /> {shared ? t('copied') : t('shareResult')}
           </button>
         )}
