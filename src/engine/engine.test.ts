@@ -7,7 +7,8 @@ import { answerCurrent, createSession, currentItem, isFinished, sessionProgress,
 import { buildLevels, checkMastery, evaluateBoss, isLevelUnlocked, emptyLevelProgress, applySessionToLevel } from './levels';
 import { buildQuestion, pickDistractors } from './questions';
 import { createRng } from './rng';
-import { currentStreak, localDay, overview, selectReview } from './stats';
+import { applyJokers, currentStreak, localDay, logSession, overview, reviewForecast, selectReview, shiftDay, weekOf } from './stats';
+import type { Profile } from '../types';
 import { pickSituation, templateSituations } from './situations';
 
 function word(de: string, en: string, pos?: Word['pos'], i = 0): Word {
@@ -320,6 +321,53 @@ describe('stats', () => {
     // 29 March 2026 has 23 hours; just after midnight a 24-hour step skips a date.
     const early = (day: number) => new Date(2026, 2, day, 0, 30).getTime();
     expect(currentStreak([28, 29, 30].map((d) => localDay(early(d))), early(30))).toBe(3);
+  });
+
+  describe('habit loop', () => {
+    const noon = new Date(2026, 10, 12, 12).getTime(); // Thursday 12 November 2026
+    const day = (back: number) => localDay(shiftDay(noon, -back));
+    const base: Profile = { xp: 0, practiceDays: [], badges: [], sessions: 0, totalAnswers: 0, totalCorrect: 0, totalMs: 0, recent: [], days: {}, jokers: 0, frozenDays: [] };
+
+    it('a Joker covers one missed day and is not counted in the streak', () => {
+      const p = applyJokers({ ...base, practiceDays: [day(3), day(2)], jokers: 1 }, noon);
+      expect(p.jokers).toBe(0);
+      expect(p.frozenDays).toEqual([day(1)]);
+      expect(currentStreak(p.practiceDays, noon, p.frozenDays)).toBe(2);
+      expect(currentStreak([...p.practiceDays, day(0)], noon, p.frozenDays)).toBe(3);
+    });
+
+    it('keeps the Jokers when they cannot cover every missed day, or when no day was missed', () => {
+      const twoMissed = { ...base, practiceDays: [day(3)], jokers: 1 };
+      expect(applyJokers(twoMissed, noon)).toBe(twoMissed);
+      const none = { ...base, practiceDays: [day(1)], jokers: 2 };
+      expect(applyJokers(none, noon)).toBe(none);
+      const fresh = { ...base, jokers: 2 };
+      expect(applyJokers(fresh, noon)).toBe(fresh);
+    });
+
+    it('logs XP per day and earns a Joker on every 7th streak day, up to two', () => {
+      let p = base;
+      for (let back = 13; back >= 0; back--) p = logSession(p, 50, shiftDay(noon, -back));
+      expect(p.practiceDays).toHaveLength(14);
+      expect(p.jokers).toBe(2);
+      expect(p.days[day(0)]).toBe(50);
+      // A second session on the same day adds XP and earns nothing more.
+      p = logSession(p, 30, noon);
+      expect(p.days[day(0)]).toBe(80);
+      expect(p.practiceDays).toHaveLength(14);
+      for (let fwd = 1; fwd <= 7; fwd++) p = logSession(p, 10, shiftDay(noon, fwd));
+      expect(p.jokers).toBe(2);
+    });
+
+    it('lists the week from Monday to Sunday', () => {
+      expect(weekOf(noon)).toEqual([day(3), day(2), day(1), day(0), day(-1), day(-2), day(-3)]);
+    });
+
+    it('forecasts reviews per day, with everything overdue counted today', () => {
+      const p = (id: string, due: number) => ({ ...emptyProgress(id), encounters: 1, due });
+      const progress = { a: p('a', noon - 5 * DAY), b: p('b', noon + 1000), c: p('c', shiftDay(noon, 2)), d: p('d', shiftDay(noon, 30)), e: emptyProgress('e') };
+      expect(reviewForecast(progress, noon, 4)).toEqual([2, 0, 1, 0]);
+    });
   });
 
   it('selects due words first, most urgent first', () => {

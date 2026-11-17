@@ -14,7 +14,7 @@ import { MutprobeDetail, MutprobeList } from './screens/Mutprobe';
 import { SettingsScreen } from './screens/Settings';
 import { PrivacyPage } from './screens/Legal';
 import { Play } from './play/Play';
-import { currentStreak, levelFromXp } from './engine/stats';
+import { levelFromXp, streakOf } from './engine/stats';
 
 export default function App() {
   const ready = useStore((s) => s.ready);
@@ -123,7 +123,7 @@ const NAV = [
 function TopBar({ active }: { active: string }) {
   const t = useT();
   const profile = useStore((s) => s.profile);
-  const streak = currentStreak(profile.practiceDays, Date.now());
+  const streak = streakOf(profile, Date.now());
   const lvl = levelFromXp(profile.xp);
   const current = navKey(active);
   return (

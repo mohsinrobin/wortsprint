@@ -106,6 +106,8 @@ export interface Settings {
   selectedLevels: string[];
   showSituationHint: boolean;
   speedInput: 'choice' | 'typing';
+  /** XP the learner wants to earn each day. */
+  dailyGoal: number;
 }
 
 export interface Profile {
@@ -118,6 +120,12 @@ export interface Profile {
   totalCorrect: number;
   totalMs: number;
   recent: RecentSession[];
+  /** XP earned per local day (YYYY-MM-DD). Empty for days before the daily goal existed. */
+  days: Record<string, number>;
+  /** Jokers in hand. Each covers one missed day, so the streak survives. */
+  jokers: number;
+  /** Days a Joker covered. They keep a streak alive but do not count towards it. */
+  frozenDays: string[];
 }
 
 export interface RecentSession {

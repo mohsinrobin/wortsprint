@@ -272,6 +272,26 @@ const en = {
   progressSection: 'Your progress',
   resetHelp: 'Start again from Level 1. Your XP, streak and word memory are cleared.',
 
+  // daily habit
+  dailyGoal: 'Daily goal',
+  goalOf: '{xp} of {goal} XP',
+  goalReached: 'Goal reached',
+  streakStart: 'Finish one session to start a streak.',
+  streakDay: 'Day {n} of your streak',
+  streakKeep: '{n}-day streak. Play today to keep it.',
+  jokerCount: 'Joker ×{n}',
+  jokerDay: 'covered by a Joker',
+  jokerHelp: 'A Joker covers one missed day, so your streak survives. You earn one on every 7th day in a row and can hold two.',
+  jokerEarned: 'You earned a Joker. It covers one missed day.',
+  activity: 'Activity',
+  activityLabel: 'Practice calendar: {n} days practised',
+  keyPractised: 'Practised',
+  upcoming: 'Coming reviews',
+  goal_100: 'Light',
+  goal_200: 'Regular',
+  goal_400: 'Intense',
+  goalHelp: 'One stage with every answer right earns about 100 XP.',
+
   // Mutprobe (challenge)
   challenge: 'Challenge',
   mutprobeTagline: 'Think you know your German? Prove it.',

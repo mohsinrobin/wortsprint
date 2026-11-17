@@ -7,7 +7,8 @@ import * as db from '../store/db';
 import { applyOutcome, emptyProgress, memoryState, type Outcome } from '../engine/srs';
 import { applySessionToLevel, buildLevels, checkMastery, emptyLevelProgress, evaluateBoss } from '../engine/levels';
 import type { SessionMode, SessionSummary } from '../engine/session';
-import { currentStreak, localDay, newBadges, overview } from '../engine/stats';
+import { applyJokers, localDay, logSession, newBadges, overview, streakOf } from '../engine/stats';
+import { DEFAULT_DAILY_GOAL } from '../engine/tuning';
 import { challengePassed, type ChallengeResult } from '../engine/challenge';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   selectedLevels: [],
   showSituationHint: false,
   speedInput: 'choice',
+  dailyGoal: DEFAULT_DAILY_GOAL,
 };
 
 const EMPTY_PROFILE: Profile = {
@@ -34,6 +36,9 @@ const EMPTY_PROFILE: Profile = {
   totalCorrect: 0,
   totalMs: 0,
   recent: [],
+  days: {},
+  jokers: 0,
+  frozenDays: [],
 };
 
 export interface PlayConfig {
@@ -62,6 +67,12 @@ export interface FinishResult {
   badges: string[];
   bossPassed?: boolean;
   challengePassed?: boolean;
+  /** Streak after this session, in days. */
+  streak: number;
+  /** This session took the day's XP over the daily goal. */
+  goalReached: boolean;
+  /** This session earned a Joker. */
+  jokerEarned: boolean;
 }
 
 interface State {
@@ -238,6 +249,10 @@ export const useStore = create<State>((set, get) => {
       if (settings.difficulty !== 'normal' && (Object.keys(normal) as QuestionKind[]).every((k) => settings.timers[k] === normal[k])) {
         settings.timers = { ...DIFFICULTY_TIMERS[settings.difficulty] };
       }
+      // A Joker covers a day missed since the last visit, before the streak is shown.
+      const saved = { ...EMPTY_PROFILE, ...snap.profile };
+      const profile = applyJokers(saved, Date.now());
+      if (profile !== saved) await db.saveProfile(profile);
       set({
         ready: true,
         collections,
@@ -246,7 +261,7 @@ export const useStore = create<State>((set, get) => {
         levels: snap.levels ?? {},
         challenges: snap.challenges ?? {},
         settings,
-        profile: { ...EMPTY_PROFILE, ...snap.profile },
+        profile,
       });
     },
 
@@ -376,20 +391,22 @@ export const useStore = create<State>((set, get) => {
       }
 
       const day = localDay(now);
+      const logged = logSession(s.profile, xp, now);
       const profile: Profile = {
-        ...s.profile,
+        ...logged,
         xp: s.profile.xp + xp,
-        practiceDays: s.profile.practiceDays.includes(day) ? s.profile.practiceDays : [...s.profile.practiceDays, day].slice(-400),
         sessions: s.profile.sessions + 1,
         totalAnswers: s.profile.totalAnswers + summary.answered,
         totalCorrect: s.profile.totalCorrect + summary.correct,
         totalMs: s.profile.totalMs + summary.avgMs * summary.correct,
         recent: [{ at: now, title: config.title, accuracy: summary.accuracy, answered: summary.answered, xp }, ...s.profile.recent].slice(0, 12),
       };
+      const streak = streakOf(profile, now);
+      const goal = s.settings.dailyGoal;
       const ov = overview(s.allWords(), s.progress, now);
       const earned = newBadges({
         profile,
-        streak: currentStreak(profile.practiceDays, now),
+        streak,
         mastered: ov.mastered,
         levelsPassed: Object.values(levels).filter((l) => l.bossPassed).length,
         lastSession: { accuracy: summary.accuracy, answered: summary.answered, speedScore, maxCombo },
@@ -399,7 +416,14 @@ export const useStore = create<State>((set, get) => {
       persist.levels();
       persist.profile();
       if (challenges !== s.challenges) persist.challenges();
-      return { badges: earned, bossPassed, challengePassed: passedChallenge };
+      return {
+        badges: earned,
+        bossPassed,
+        challengePassed: passedChallenge,
+        streak,
+        goalReached: (s.profile.days[day] ?? 0) < goal && profile.days[day] >= goal,
+        jokerEarned: profile.jokers > s.profile.jokers,
+      };
     },
 
     startPlay(config) {

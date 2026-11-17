@@ -7,9 +7,10 @@ import { useT } from '../lib/i18n';
 import { usePaid } from '../lib/premium';
 import { play as sfx } from '../lib/sfx';
 import confetti from 'canvas-confetti';
-import { ArrowLeft, ShareNetwork, Sparkle, SpeakerHigh, X } from '@phosphor-icons/react';
+import { ArrowLeft, Cards, ShareNetwork, Sparkle, SpeakerHigh, X } from '@phosphor-icons/react';
 import { GermanWord, gradeFor, StateBadge } from '../components/ui';
 import { BadgeIcon } from '../components/icons';
+import { DayCard } from '../components/DayCard';
 import { Ring, Stamp, Tick } from '../components/marks';
 import { SessionRunner, type RunnerResult } from './SessionRunner';
 import { summarize, type AnswerRecord, type SessionSummary } from '../engine/session';
@@ -208,6 +209,7 @@ interface SummaryResult {
   badges: string[];
   bossPassed?: boolean;
   challengePassed?: boolean;
+  jokerEarned: boolean;
   xp: number;
   score: number;
   maxCombo: number;
@@ -307,6 +309,16 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
           <SummaryStat label={t('finalScore')} value={<span className="hand text-[26px] text-blue">{result.score}</span>} />
           <SummaryStat label={t('maxCombo')} value={`×${result.maxCombo}`} />
         </dl>
+      )}
+
+      {/* The day after this session: goal ring, the week, the streak. */}
+      <div className="mt-3">
+        <DayCard />
+      </div>
+      {result.jokerEarned && (
+        <p className="mt-3 flex items-center gap-2 text-[15px] font-semibold text-gold">
+          <Cards size={18} weight="fill" aria-hidden /> {t('jokerEarned')}
+        </p>
       )}
 
       {result.badges.length > 0 && (

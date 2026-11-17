@@ -7,6 +7,7 @@ import { PageHeader, Segmented, Toggle } from '../components/ui';
 import { setThemePref, useTheme, type ThemePref } from '../lib/theme';
 import { LOOKS, LOOK_NAME, setLook, useLook, type Look } from '../lib/look';
 import { navigate } from '../lib/router';
+import { DAILY_GOALS } from '../engine/tuning';
 
 const KINDS: QuestionKind[] = ['meaning', 'reverse', 'typing', 'situation', 'speed'];
 
@@ -47,6 +48,9 @@ export function SettingsScreen() {
       </Section>
 
       <Section title={t('practiceSection')}>
+        <Field label={`${t('dailyGoal')}: ${settings.dailyGoal} XP`} help={t('goalHelp')}>
+          <Segmented<string> value={String(settings.dailyGoal)} onChange={(v) => update({ dailyGoal: Number(v) })} options={DAILY_GOALS.map((g) => ({ value: String(g), label: t(`goal_${g}`) }))} />
+        </Field>
         <Field label={t('difficulty')} help={t('diffHelp')}>
           <Segmented<Settings['difficulty']>
             value={settings.difficulty}

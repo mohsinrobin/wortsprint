@@ -11,7 +11,9 @@ import { BadgeIcon } from '../components/icons';
 import { Ring } from '../components/marks';
 import { buildLevels, STAGES } from '../engine/levels';
 import { memoryState } from '../engine/srs';
-import { currentStreak, levelFromXp, overview, selectReview, selectWeak } from '../engine/stats';
+import { levelFromXp, overview, selectReview, selectWeak, streakOf } from '../engine/stats';
+import { DayCard } from '../components/DayCard';
+import { Activity } from '../components/Activity';
 import { continueTarget, ladderPlay, stagePlay } from '../play/configs';
 import type { MemoryState, Word } from '../types';
 
@@ -60,7 +62,7 @@ export function Dashboard() {
     }
     return out;
   }, [byCollection, levels, settings.practiceScope, settings.selectedLevels]);
-  const streak = currentStreak(profile.practiceDays, now);
+  const streak = streakOf(profile, now);
   const lvl = levelFromXp(profile.xp);
 
   const play = (c: Parameters<typeof startPlay>[0]) => {
@@ -79,7 +81,12 @@ export function Dashboard() {
   const levelLearned = levelWords.filter((w) => memoryState(progress[w.id]) !== 'new').length;
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start">
+      {/* Phones: the day first, then what to do next. Wide screens: the day sits in a side column. */}
+      <aside className="lg:col-start-2 lg:row-start-1">
+        <DayCard />
+      </aside>
+      <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
       {target ? (
         <Hero
           target={target}
@@ -128,8 +135,10 @@ export function Dashboard() {
         )}
       </section>
 
+      </div>
+
       {/* Statistics, folded away so the first screen stays about what to do next. */}
-      <details className="card group overflow-hidden">
+      <details className="card group overflow-hidden lg:col-span-2">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block text-lg font-semibold">{t('yourProgress')}</span>
@@ -198,6 +207,7 @@ export function Dashboard() {
             </section>
           </div>
 
+          <div className="space-y-6">
           {/* Report card */}
           <section>
             <h3 className="mb-1 font-semibold">{t('reportCard')}</h3>
@@ -228,6 +238,8 @@ export function Dashboard() {
             </dl>
             <ProgressBar value={lvl.into / lvl.need} className="mb-1 mt-2" />
           </section>
+          <Activity />
+          </div>
         </div>
       </details>
     </div>
