@@ -23,6 +23,7 @@ import { challengePlay, ladderPlay, nextStage, stagePlay } from './configs';
 import { CHALLENGES, challengeNeedsPremium } from '../engine/challenge';
 import { speak } from './speak';
 import { useLook } from '../lib/look';
+import { clearRun, loadRun, saveRun, type RunnerSave, type SavedRun } from './resume';
 
 const GROUP = 5;
 
@@ -34,21 +35,29 @@ function cssColor(name: string): string {
 
 export function Play() {
   const config = useStore((s) => s.play);
+  const startPlay = useStore((s) => s.startPlay);
   const [runId, setRunId] = useState(0);
+  // After a reload the store has no session: pick up the one saved in this tab, if any.
+  const [saved] = useState(() => (useStore.getState().play ? null : loadRun()));
   useEffect(() => {
-    if (!config) navigate('/');
-  }, [config]);
+    if (config) return;
+    if (saved) startPlay(saved.config);
+    else navigate('/');
+  }, [config, saved, startPlay]);
   if (!config) return null;
-  return <PlayInner key={`${runId}-${config.title}-${config.wordIds.join()}`} onReplay={() => setRunId((n) => n + 1)} />;
+  const resume = runId === 0 && config === saved?.config ? saved : null;
+  return <PlayInner key={`${runId}-${config.title}-${config.wordIds.join()}`} resume={resume} onReplay={() => setRunId((n) => n + 1)} />;
 }
 
-function PlayInner({ onReplay }: { onReplay: () => void }) {
+function PlayInner({ resume, onReplay }: { resume: SavedRun | null; onReplay: () => void }) {
   const t = useT();
   const config = useStore((s) => s.play)!;
   const wordById = useStore((s) => s.wordById);
   const finishSession = useStore((s) => s.finishSession);
   const sound = useStore((s) => s.settings.sound);
   const isLearn = config.stage === 'learn';
+  // Timed and exam sessions are short and cannot be paused, so a reload must not hand out a fresh timer.
+  const resumable = config.mode.type === 'stage' || config.mode.type === 'ladder';
 
   const groups = useMemo(() => {
     const out: string[][] = [];
@@ -56,15 +65,25 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
     return out;
   }, [config.wordIds]);
 
-  const [group, setGroup] = useState(0);
-  const [phase, setPhase] = useState<'preview' | 'run' | 'done'>(isLearn ? 'preview' : 'run');
-  const [cardIdx, setCardIdx] = useState(0);
-  const historyRef = useRef<AnswerRecord[]>([]);
-  const totals = useRef({ xp: 0, score: 0, maxCombo: 0 });
+  const [group, setGroup] = useState(resume?.group ?? 0);
+  const [phase, setPhase] = useState<'preview' | 'run' | 'done'>(resume?.phase ?? (isLearn ? 'preview' : 'run'));
+  const [cardIdx, setCardIdx] = useState(resume?.cardIdx ?? 0);
+  const historyRef = useRef<AnswerRecord[]>(resume?.history ?? []);
+  const totals = useRef(resume?.totals ?? { xp: 0, score: 0, maxCombo: 0 });
+  const runner = useRef<RunnerSave | undefined>(resume?.runner);
   const [result, setResult] = useState<SummaryResult | null>(null);
 
+  const save = () => {
+    if (!resumable) clearRun();
+    else if (phase !== 'done') saveRun({ config, group, phase, cardIdx, history: historyRef.current, totals: totals.current, runner: runner.current });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(save, [group, phase, cardIdx]);
+
   const quit = () => {
-    if (historyRef.current.length === 0 || window.confirm(t('quitConfirm'))) navigate(config.returnTo);
+    if (historyRef.current.length > 0 && !window.confirm(t('quitConfirm'))) return;
+    clearRun();
+    navigate(config.returnTo);
   };
 
   const finish = () => {
@@ -73,6 +92,7 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
     const recallWordIds = [...new Set(history.filter((h) => h.typed).map((h) => h.wordId))];
     const r = finishSession({ config, summary, xp: totals.current.xp, recallWordIds, speedScore: totals.current.score, maxCombo: totals.current.maxCombo });
     sfx('finish', sound);
+    clearRun();
     setResult({ summary, ...r, ...totals.current });
     setPhase('done');
   };
@@ -80,6 +100,7 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
   const onRunDone = (r: RunnerResult) => {
     historyRef.current = [...historyRef.current, ...r.history];
     totals.current = { xp: totals.current.xp + r.xp, score: totals.current.score + r.score, maxCombo: Math.max(totals.current.maxCombo, r.maxCombo) };
+    runner.current = undefined;
     if (isLearn && group + 1 < groups.length) {
       setGroup((g) => g + 1);
       setCardIdx(0);
@@ -115,6 +136,11 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
       mode={config.mode}
       wordIds={isLearn ? groups[group] : config.wordIds}
       extra={config.extra}
+      resume={runner.current}
+      onSave={(r) => {
+        runner.current = r;
+        save();
+      }}
       onDone={onRunDone}
       onQuit={quit}
     />

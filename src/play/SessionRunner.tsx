@@ -19,6 +19,7 @@ import { nextKindFor, speedOf } from '../engine/srs';
 import { xpFor } from '../engine/stats';
 import { answerCurrent, createSession, currentItem, isFinished, sessionProgress, type AnswerRecord, type SessionMode } from '../engine/session';
 import { speak } from './speak';
+import type { RunnerSave } from './resume';
 
 export interface RunnerResult {
   history: AnswerRecord[];
@@ -31,6 +32,10 @@ interface Props {
   mode: SessionMode;
   wordIds: string[];
   extra?: string[];
+  /** A run to pick up after a reload, in place of a fresh one. */
+  resume?: RunnerSave;
+  /** Called after every answer with what is needed to pick the run up again. */
+  onSave?: (r: RunnerSave) => void;
   onDone: (r: RunnerResult) => void;
   onQuit: () => void;
 }
@@ -56,7 +61,7 @@ const KIND_LABEL: Record<QuestionKind, string> = {
 /** End a label with a full stop so a screen reader pauses after it. */
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
-export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
+export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, onQuit }: Props) {
   const t = useT();
   const settings = useStore((s) => s.settings);
   const wordsByCollection = useStore((s) => s.words);
@@ -64,6 +69,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const wordById = useStore((s) => s.wordById);
 
   const [session, setSession] = useState(() => {
+    if (resume) return resume.session;
     const progress = useStore.getState().progress;
     return createSession({
       mode,
@@ -78,7 +84,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const [input, setInput] = useState('');
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState(false);
-  const [xp, setXp] = useState(0);
+  const [xp, setXp] = useState(resume?.xp ?? 0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -129,6 +135,11 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   useEffect(() => {
     if (item && !word) setSession((s) => ({ ...s, queue: s.queue.slice(1) }));
   }, [item, word]);
+
+  useEffect(() => {
+    if (!isFinished(session)) onSave?.({ session, xp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
 
   useEffect(() => {
     if (isFinished(session)) onDone({ history: session.history, xp, score, maxCombo });
