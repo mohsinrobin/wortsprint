@@ -1,4 +1,4 @@
-import { CaretDown, CaretRight, ChatCircleText, Sparkle } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, ChatCircleText, DeviceMobile, Sparkle } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { QuestionKind, Settings } from '../types';
 import { useStore, DIFFICULTY_TIMERS } from '../store/useStore';
@@ -9,6 +9,7 @@ import { LOOKS, LOOK_NAME, setLook, useLook, type Look } from '../lib/look';
 import { navigate } from '../lib/router';
 import { DAILY_GOALS } from '../engine/tuning';
 import { mailto } from '../lib/legal';
+import { useInstall } from '../lib/install';
 
 const KINDS: QuestionKind[] = ['meaning', 'reverse', 'typing', 'situation', 'speed'];
 
@@ -19,6 +20,7 @@ export function SettingsScreen() {
   const resetProgress = useStore((s) => s.resetProgress);
   const { pref } = useTheme();
   const look = useLook();
+  const { can, install } = useInstall();
 
   const setTimer = (k: QuestionKind, v: number) => update({ timers: { ...settings.timers, [k]: Math.max(2, Math.min(60, v || DIFFICULTY_TIMERS[settings.difficulty][k])) } });
 
@@ -121,6 +123,7 @@ export function SettingsScreen() {
       </Section>
 
       <div className="card mb-8 divide-y divide-line overflow-hidden">
+        {can && <LinkRow icon={<DeviceMobile size={22} weight="bold" className="text-ink" aria-hidden />} title={t('installApp')} note={t(can === 'ios' ? 'installIos' : 'installHelp')} onClick={can === 'prompt' ? install : undefined} />}
         <LinkRow icon={<Sparkle size={22} weight="fill" className="text-gold" aria-hidden />} title={t('planRow')} note={t('premiumMore')} onClick={() => navigate('/premium')} />
         {/* The page size goes into the mail because most reports so far were about layout on one phone. */}
         <LinkRow icon={<ChatCircleText size={22} weight="bold" className="text-blue" aria-hidden />} title={t('sendFeedback')} note={t('feedbackHelp')} href={mailto(t('feedbackSubject'), `${t('feedbackBody')}\n\n\n(${look}, ${window.innerWidth}×${window.innerHeight})`)} />
