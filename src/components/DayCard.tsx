@@ -38,7 +38,7 @@ export function DayCard() {
           <h2 className="font-semibold">{t('dailyGoal')}</h2>
           <span className={`whitespace-nowrap text-sm ${done ? 'font-semibold text-ok' : 'text-pencil'}`}>{done ? t('goalReached') : t('goalOf', { xp, goal })}</span>
         </div>
-        <ol className="mt-2 grid grid-cols-7 gap-1.5">
+        <ol className="mt-2 grid max-w-[17rem] grid-cols-7 gap-1.5">
           {weekOf(now).map((day, i) => {
             const isToday = day === today;
             const state = practised.has(day) ? 'done' : frozen.has(day) ? 'joker' : 'open';

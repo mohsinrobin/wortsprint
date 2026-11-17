@@ -26,11 +26,19 @@ progress are stored on the learner's own device.
 - **Daily Review, Weak Words and Custom Practice** on the Home screen, driven by spaced
   repetition (reviews after 1, 3, 7, 14, 30 and 60 days).
 - **Mutprobe**: 50 fixed hard tests of 20 mixed words. No teaching, no hints, three lives.
+- **A daily habit**: a daily XP goal, the week at a glance, a streak, and Jokers that cover
+  one missed day. A practice calendar and a forecast of coming reviews.
+- **Tagesquiz**: ten questions a day, the same for everyone, with a result to share. Plus a
+  word of the day.
+- **Welcome screen** for new learners: start at A1, A2 or B1 and pick a daily goal.
+- **Search** across all lists, optional spoken words, and sessions that survive a reload.
+- **Installable and offline**: add it to the home screen; after one visit it opens without
+  internet.
 - **Two themes**, Schulheft (school exercise book) and Fahrplan (railway departure board),
   each with light and dark mode.
 
 Levels 1 to 5 of every list and Mutprobe 1 to 5 are free and open in any order. The rest is
-marked Premium, which is not on sale yet.
+marked Premium, which is not on sale yet; `#/premium` shows what it will include.
 
 ## Run it
 
@@ -42,6 +50,13 @@ npm run build      # production build in dist/
 ```
 
 Add `?profile=name` to the URL to use a separate set of saved data, for example for testing.
+Add `?demo` to open the app with a month of sample progress, for a pitch or screenshots.
+
+The service worker runs only in production builds. To try offline start locally:
+
+```bash
+npm run build && npm run preview   # http://localhost:4173
+```
 
 ## Change the word lists
 

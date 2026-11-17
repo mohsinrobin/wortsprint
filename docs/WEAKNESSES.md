@@ -1,6 +1,9 @@
 # Weaknesses
 
 Bugs, risks and debt, ranked by priority. Written 14 November 2026 against commit `2953eb3`.
+Updated 17 November 2026 for the work on branch `claude/saas-web-app-development-fe193e`:
+fixed items moved to the list at the bottom, items 23 to 29 added. Item numbers never
+change, because other documents refer to them.
 
 Each item carries an evidence label:
 
@@ -15,27 +18,27 @@ Nothing here was tested on a phone. When an item is fixed, delete it or move it 
 | # | Item | Priority | Evidence |
 |---|---|---|---|
 | 1 | Content fixes never reach existing installs; adding a word reshuffles levels | P1 | Confirmed in browser |
-| 2 | The last answers are lost when the app closes within half a second | P1 | Confirmed in browser |
-| 3 | A failed download on the first visit leaves the loading screen up forever | P1 | Confirmed in browser |
-| 4 | No offline support, not installable | P1 | Confirmed in browser |
 | 5 | Progress can disappear and cannot be recovered | P1 | From code only |
-| 6 | A running session is lost on reload | P2 | Confirmed in browser |
 | 7 | Premium lock is client-side; every word is downloaded and public | P2 | Confirmed in browser |
-| 8 | Mutprobe shows a rule that is no longer true | P2 | From code only |
 | 9 | Dead code the owner wants deleted | P2 | From code only |
 | 10 | Some situations are hard to understand | P2 | Owner report |
-| 11 | No feedback channel; tester reports are not tracked | P2 | Process |
+| 11 | Tester reports are not tracked (a feedback link now exists) | P2 | Process |
 | 12 | No ESLint or Prettier; stale `eslint-disable` comments | P2 | From code only |
 | 13 | Tuning values are scattered | P2 | From code only |
 | 14 | Only the engine is tested; CI does not check generated files | P2 | From code only |
-| 15 | Streak miscounts around a clock change | P3 | From code only |
 | 16 | Dashboard recomputes all statistics on every render | P3 | From code only |
-| 17 | Dashboard counts do not match the session size | P3 | From code only |
 | 18 | English text outside the string table | P3 | From code only |
 | 19 | Vibration ignores the sound switch | P3 | From code only |
 | 20 | The always-on situation hint gives full credit | P3 | From code only |
 | 21 | One 540 kB JavaScript chunk | P3 | Build output |
 | 22 | Small code smells | P3 | From code only |
+| 23 | Offline start and install were never tried on a phone | P1 | Not tested |
+| 24 | The new features have no owner sign-off and no tester has seen them | P1 | Process |
+| 25 | The Tagesquiz depends on the word order of the lists | P2 | From code only |
+| 26 | Store, startup and the new screens still have no tests | P2 | From code only |
+| 27 | "Say German words aloud" was not listened to | P3 | Not tested |
+| 28 | The demo mode is reachable on the live site | P3 | From code only |
+| 29 | Privacy wording for mail contact was not reviewed | P2 | Process |
 
 Security has its own section at the end. No serious security issue was found.
 
@@ -94,73 +97,6 @@ Proposed approach:
 
 Until this is built, treat `data/raw` and `data/situations` as frozen.
 
-### 2. The last answers are lost when the app closes within half a second
-
-**Evidence: confirmed in browser.** An answer recorded 100 ms before a reload was gone after
-the reload. The same answer followed by a 1.5 s wait was kept.
-
-Where: `src/store/useStore.ts:102` (`debounce`), `:136` (progress, 600 ms), `:137` to `:140`
-(levels, challenges, settings, profile, 400 ms). Nothing flushes pending writes when the
-page is hidden or closed.
-
-Impact: on a phone, people finish a session and switch away at once. The final answer of a
-session, a passed Boss or a passed Mutprobe can be lost, because `finishSession` also saves
-through the debounce (`:373`).
-
-Proposed fix: write `levels`, `challenges` and `profile` immediately in `finishSession`, and
-flush all pending debounced writes on `visibilitychange` (hidden) and `pagehide`.
-
-### 3. A failed download on the first visit leaves the loading screen up forever
-
-**Evidence: confirmed in browser**, with the download of `a1.json` made to fail. `init()`
-rejected with "Failed to fetch", `ready` stayed `false`, and the screen showed only the logo
-and "Loading your vocabulary…" with no message and no button. A manual reload with a working
-network recovered.
-
-Where: `src/store/useStore.ts:168` (`Promise.all` rejects if any one list fails),
-`src/App.tsx:27` (the error is only logged), `src/App.tsx:34` (the loading screen has no
-error state).
-
-Related, also confirmed: when `collections/index.json` fails on a first visit, the app
-starts with an empty Library and saves that empty state (`src/store/useStore.ts:164`,
-`src/store/useStore.ts:175`). The lists come
-back on the next start with a working network.
-
-Proposed fix: keep an `initError` in the store, show a short message with a Retry button,
-and install the lists that did load (`Promise.allSettled`).
-
-### 4. No offline support, not installable
-
-**Evidence: confirmed in browser.** `navigator.serviceWorker.getRegistrations()` returned
-none and the page has no `<link rel="manifest">`.
-
-Intended behaviour (decision 0013): installable on Android and iPhone, opens without
-internet.
-
-What is missing:
-
-- **Web app manifest**: name, short name, `start_url` and `scope` that work under the
-  `/wortsprint/` path, `display: standalone`, theme and background colours, icons at 192 and
-  512 px plus a maskable one, and an `apple-touch-icon`. Today the only icon is an inline SVG
-  favicon (`index.html:26`).
-- **Service worker** that precaches the app shell (HTML, hashed JS and CSS, the font files in
-  use). `vite-plugin-pwa` generates this from the build output.
-- **Caching strategy for data**: `collections/index.json` network-first with the cache as
-  fallback; the list files cache-first, keyed by the version in the index. The lists are
-  already copied into IndexedDB, so they are only needed from the network on install and on
-  a version change.
-- **Update flow**: a new service worker should take over on the next start, never in the
-  middle of a session.
-- **Start without network**: fix item 3 first, so a failed fetch cannot hang the start.
-
-Interaction with item 1: a service worker that serves a cached `index.json` would hide
-every content update, and a cache on top of today's partial merge adds a second place where
-old content sticks. Build item 1 first, then this.
-
-To verify on a phone: on iPhone, an app added to the Home Screen may get its own storage,
-separate from Safari. If so, a tester who installs it starts from zero. That makes item 5
-more pressing.
-
 ### 5. Progress can disappear and cannot be recovered
 
 **Evidence: from code only.** One related observation in the browser: after
@@ -175,6 +111,10 @@ browser; the browser evicts the origin's storage. Safari is documented to delete
 script-written storage for sites that go unused for some days and are not on the Home
 Screen. That behaviour was not tested here.
 
+Since the app can be installed (item 23), one more way exists: on iPhone an app added to
+the Home Screen may get its own storage, separate from Safari. If so, a tester who installs
+it starts from zero. Not tested.
+
 Not decided: whether recovery matters before accounts exist (decision 0016). Options, from
 small to large: tell the learner in Settings that progress lives on this device only; a
 "Move my progress" export and import in Settings; accounts with sync in the SaaS phase.
@@ -182,21 +122,6 @@ small to large: tell the learner in Settings that progress lives on this device 
 ---
 
 ## P2
-
-### 6. A running session is lost on reload
-
-**Evidence: confirmed in browser.** A Learn stage was started, the page was reloaded at
-`#/play`, and the app went to Home with `play` set to `null`.
-
-Where: the `PlayConfig` is in memory only (`src/store/useStore.ts:379`), the session state
-is React state (`src/play/SessionRunner.tsx:66`), and `src/play/Play.tsx:35` redirects when
-no config exists. Answers already given are kept per word; the stage result is not.
-
-Impact: phones discard background tabs. A learner who answers a message mid-stage can come
-back to Home and has to redo the stage.
-
-Proposed fix: `SessionState` is plain data. Save the config and state after each answer and
-offer "Continue" on return.
 
 ### 7. Premium lock is client-side; every word is downloaded and public
 
@@ -213,16 +138,6 @@ A first visit on mobile data downloads about fifteen times more words than it ca
 Proposed direction, for the SaaS phase: serve premium lists only to paid accounts from a
 backend, and ship only the free levels with the app. Until then this is accepted
 (decision 0008).
-
-### 8. Mutprobe shows a rule that is no longer true
-
-**Evidence: from code only.** `src/i18n/strings.ts:282` says "Pass one to open the next".
-It is one of the four rules on the Mutprobe pages (`src/screens/Mutprobe.tsx:156`). Since
-commit `d5586c2`, Mutprobe 1 to 5 are open in any order. `DESIGN.md` and the README had the
-same stale claim and were corrected on 14 November 2026.
-
-Proposed fix: change the text to say that 1 to 5 are open and later ones need the ones
-before.
 
 ### 9. Dead code the owner wants deleted
 
@@ -278,23 +193,16 @@ Proposed approach:
 
 Rewritten situations reach existing installs only after item 1 is fixed.
 
-### 11. No feedback channel; tester reports are not tracked
+### 11. Tester reports are not tracked
 
-**Evidence: process.** No feedback channel exists and tester reports are not tracked. The
-owner has no list of what testers said. The fixes of 4 to 8 November 2026 (keyboard covering
-the question, Enter skipping the feedback, the level title wrapping at 360 px) are visible
-only in commit messages.
+**Evidence: process.** Settings has a "Send feedback" link since commit `89e68e5`. It opens
+the learner's mail app with a draft to the public address (decision 0020). What is still
+missing is a place where reports are written down. The fixes of 4 to 8 November 2026 are
+visible only in commit messages.
 
-Suggested lightweight setup, in order of effort:
-
-1. **A log in the repo**: `docs/FEEDBACK.md`, one line per report with date, tester, device,
-   what happened, and status. Write it down right after talking to a tester.
-2. **GitHub Issues** with a `tester-report` label once reports become frequent. The repo is
-   public, so leave names out.
-3. **A "Send feedback" link in Settings** that opens the learner's mail app with the public
-   contact address and a prefilled subject containing the app version and current screen.
-   It needs no backend and no third party, so the Privacy page stays true. A form service
-   would add a third party and need a Privacy update.
+Suggested, in order of effort: a log in the repo (`docs/FEEDBACK.md`, one line per report
+with date, device, what happened and status), then GitHub Issues with a `tester-report`
+label once reports become frequent. The repo is public, so leave names out.
 
 ### 12. No ESLint or Prettier; stale `eslint-disable` comments
 
@@ -319,6 +227,8 @@ memo leaves out dependencies on purpose so a question is rebuilt only when the s
 
 **Evidence: from code only.** Decision 0014 lists every value and its file. The owner wants
 one commented config file and no value changed until tester data exists.
+`src/engine/tuning.ts` exists since 17 November 2026 and holds the new values (daily goals,
+Jokers, quiz size). The older values have not been moved.
 
 ### 14. Only the engine is tested; CI does not check generated files
 
@@ -341,27 +251,12 @@ store test with a fake IndexedDB for the three P1 items when they are fixed.
 
 ## P3
 
-### 15. Streak miscounts around a clock change
-
-**From code only.** `src/engine/stats.ts:11` walks back in steps of 86,400,000 ms and
-converts each step to a local date. On the 25-hour day in autumn, a step taken late in the
-evening lands on the same date twice and the streak counts one day too many. On the 23-hour
-day in spring, a step taken just after midnight skips a date and the streak breaks. Fix:
-step by calendar day (`setDate(getDate() - 1)`).
-
 ### 16. Dashboard recomputes all statistics on every render
 
 **From code only.** `src/screens/Dashboard.tsx:43` reads `Date.now()` during render and uses
 it as a dependency of three `useMemo` calls (`:46`, `:50`, `:52`), so none of them ever
 reuses a result. Each render walks all 5,895 words several times and sorts the due and weak
 lists. Fix: round `now` to the minute, or keep it in state.
-
-### 17. Dashboard counts do not match the session size
-
-**From code only.** Daily Review shows every due word (`src/screens/Dashboard.tsx:111`) but
-the session holds at most `reviewSize` words (25 by default). Custom Practice shows all
-words of played levels (`:118`) and plays the weakest `reviewSize`. A learner who sees 120
-and gets 25 questions may think something broke.
 
 ### 18. English text outside the string table
 
@@ -401,6 +296,75 @@ into its own chunk would cut the first load. Low priority next to the 2.5 MB of 
 - `buildLevels` sorts a whole list each time it is called; `finishSession` and the Summary
   call it for one level (`src/store/useStore.ts:330`, `src/play/Play.tsx:233`).
 
+### 23. Offline start and install were never tried on a phone
+
+**Evidence: not tested.** Checked on 17 November 2026 in desktop Chromium only, with the
+production build (`npm run preview`): the service worker became active, 29 files were
+cached, and with the server stopped a reload still showed Home with both fonts loaded.
+
+Not checked: Android Chrome's install prompt, "Add to Home Screen" in iPhone Safari, the
+icon on a real home screen, whether an installed iPhone app shares storage with Safari
+(item 5), and an update from one deployed build to the next. Priority P1 because the
+first deploy registers the worker on every tester's phone. Check on a phone from a test
+deployment before merging to `main`.
+
+To remove the worker again if needed: ship a `sw.js` that unregisters itself, and delete
+the registration in `src/main.tsx`.
+
+### 24. The new features have no owner sign-off and no tester has seen them
+
+**Evidence: process.** Decisions 0017 to 0021 and the offline work (0013) were built in one
+night from an open request. Each is its own commit, so any of them can be left out:
+
+| Commit | What |
+|---|---|
+| `cb27431` | Immediate saves, Retry on a failed first download, streak fix |
+| `b3ba0ad` | Daily goal, week strip, Jokers, activity view, two-column Home |
+| `21e1b49` | Demo mode (`?demo`) |
+| `5deaad2` | Welcome screen |
+| `7490f8b` | Tagesquiz and word of the day |
+| `89e68e5` | Premium page and feedback link |
+| `0ea75cf` | Installable, offline start |
+| `14348aa` | Search across lists, spoken words, honest session sizes |
+| `7969b34` | Session resume after a reload |
+
+Later commits build on earlier ones (the Tagesquiz card sits in the layout of `b3ba0ad`,
+the welcome screen uses its daily goals), so dropping one means a revert on the branch and
+a test run, not a skipped merge.
+
+### 25. The Tagesquiz depends on the word order of the lists
+
+**Evidence: from code only.** `quizWords` and `wordOfDay` (`src/engine/daily.ts`) pick from
+the first 100 words of A1, A2 and B1 by `order`. While `data/raw` is frozen every install
+has the same order. After a rebuild in a new order (item 1), an old install and a new
+install get different quizzes on the same day until item 1 is fixed.
+
+### 26. Store, startup and the new screens still have no tests
+
+**Evidence: from code only.** The 9 new engine tests cover the streak, Jokers, the day log,
+the review forecast and the Tagesquiz. Nothing tests `init()` (Retry, demo data, Jokers
+spent at start), `finishSession`, session resume (`src/play/resume.ts`), or the service
+worker. These were checked by hand in the browser on 17 November 2026. See item 14.
+
+### 27. "Say German words aloud" was not listened to
+
+**Evidence: not tested.** With the setting on, a session ran without errors in the browser.
+Nobody heard the result: whether the voice cuts itself off between a question and its
+feedback, or sounds wrong on a phone, is open.
+
+### 28. The demo mode is reachable on the live site
+
+**Evidence: from code only.** Anyone who adds `?demo` to the URL gets the sample profile
+(decision 0021). It uses its own database and unlocks nothing. If the owner prefers it
+hidden, make `DEMO` in `src/store/db.ts` depend on `import.meta.env.DEV`; a pitch then
+needs a local build.
+
+### 29. Privacy wording for mail contact was not reviewed
+
+**Evidence: process.** The Privacy page gained a section "Writing to us" (legal basis
+Art. 6(1)(f) GDPR) for the two mail links of decision 0020, written by Claude. The owner
+should read it before it goes live.
+
 ---
 
 ## Security
@@ -415,7 +379,9 @@ No serious issue found. Checked on 14 November 2026:
   is reduced to word characters (`src/store/db.ts:9`), `?look=` accepts two values.
 - No secrets in the repo. The only personal data is the operator's name and public email in
   `src/lib/legal.ts`, published on purpose (decision 0011).
-- No third-party requests at runtime.
+- No third-party requests at runtime. Rechecked 17 November 2026: the new features add no
+  request. The service worker (`src/sw.js`) answers same-origin GET requests only.
+- `npm audit` was not run again on 17 November 2026. No package was added or updated.
 
 Minor points:
 
@@ -426,3 +392,17 @@ Minor points:
   but the inline theme script in `index.html` would need a hash.
 - `importBackup` writes unvalidated JSON into storage (`src/store/useStore.ts:407`). It has
   no caller and is on the delete list (item 9).
+
+---
+
+## Fixed
+
+| # | Item | Fixed in | How it was checked |
+|---|---|---|---|
+| 2 | The last answers were lost when the app closed within half a second | `cb27431` | Browser: an answer followed by a reload 50 ms later was still there. Learning state is written at once; only settings stay debounced and are flushed when the page is hidden. |
+| 3 | A failed download on the first visit left the loading screen up forever | `cb27431` | Browser: with the four list files moved away, a first visit showed the message and "Try again"; with the files back, the button loaded all four lists. |
+| 4 | No offline support, not installable | `0ea75cf` | Desktop Chromium only, see item 23. |
+| 6 | A running session was lost on reload | `7969b34` | Browser: a stage reloaded after 2 of 5 answers continued at the same question and finished with the XP of all five. Stage, review and practice sessions only. |
+| 8 | Mutprobe showed a rule that was no longer true | `cb27431` | Text changed to "Tests 1–5 are open in any order". |
+| 15 | Streak miscounted around a clock change | `cb27431` | Unit test with the German clock changes of 2026. The old code returned 4 and 2 where 3 is right. |
+| 17 | Dashboard counts did not match the session size | `14348aa` | Browser: Daily Review and Custom Practice show the session's size; Daily Review adds the total due. |
