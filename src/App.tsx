@@ -13,6 +13,7 @@ import { LevelView } from './screens/LevelView';
 import { MutprobeDetail, MutprobeList } from './screens/Mutprobe';
 import { SettingsScreen } from './screens/Settings';
 import { PrivacyPage } from './screens/Legal';
+import { Welcome } from './screens/Welcome';
 import { Play } from './play/Play';
 import { levelFromXp, streakOf } from './engine/stats';
 
@@ -20,6 +21,8 @@ export default function App() {
   const ready = useStore((s) => s.ready);
   const init = useStore((s) => s.init);
   const uiLang = useStore((s) => s.settings.uiLang);
+  // New learners get the welcome screen once; anyone who already played skips it.
+  const isNew = useStore((s) => !s.settings.onboarded && s.profile.sessions === 0);
   const route = useRoute();
   const t = useT();
 
@@ -58,6 +61,8 @@ export default function App() {
   }
 
   const [section, id, sub, levelIdx] = route;
+
+  if (isNew && section !== 'privacy') return <Welcome logo={<Logo />} />;
 
   if (section === 'play') {
     return (

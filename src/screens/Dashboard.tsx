@@ -48,7 +48,7 @@ export function Dashboard() {
   const ov = useMemo(() => overview(all, progress, now), [all, progress, now]);
   const byCollection = useMemo(() => collections.map((c) => ({ c, name: c.name, levels: buildLevels(c.id, words[c.id] ?? []) })), [collections, words]);
   const totalLevels = byCollection.reduce((n, x) => n + x.levels.length, 0);
-  const target = continueTarget(byCollection, levels, paid);
+  const target = continueTarget(byCollection, levels, paid, settings.startList);
   const review = useMemo(() => selectReview(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);
   const dueOnly = review.filter((w) => progress[w.id]?.due && progress[w.id].due <= now).length;
   const weak = useMemo(() => selectWeak(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);

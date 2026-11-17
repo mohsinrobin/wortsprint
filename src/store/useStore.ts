@@ -25,6 +25,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showSituationHint: false,
   speedInput: 'choice',
   dailyGoal: DEFAULT_DAILY_GOAL,
+  onboarded: false,
+  startList: 'a1',
 };
 
 const EMPTY_PROFILE: Profile = {

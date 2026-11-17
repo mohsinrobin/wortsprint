@@ -292,6 +292,20 @@ const en = {
   goal_400: 'Intense',
   goalHelp: 'One stage with every answer right earns about 100 XP.',
 
+  // welcome
+  welcomeTitle: 'German words that stay.',
+  welcomeLead: 'Twenty words at a time. Meet them, recognise them, type them, and get them back just before you would forget.',
+  startWhere: 'Where do you start?',
+  start_a1: 'I am new to German',
+  start_a2: 'I know the basics',
+  start_b1: 'I get by in conversations',
+  goalQuestion: 'How much each day?',
+  goalDesc_100: 'about 1 stage',
+  goalDesc_200: 'about 2 stages',
+  goalDesc_400: 'about 4 stages',
+  startLearning: 'Start learning',
+  welcomeNote: 'Free to start. No account. Your progress stays on this device.',
+
   // Mutprobe (challenge)
   challenge: 'Challenge',
   mutprobeTagline: 'Think you know your German? Prove it.',

@@ -53,7 +53,7 @@ export function nextStage(lp: LevelProgress | undefined): StageId | null {
 }
 
 /** Where "Continue learning" should go: the most recent unfinished level. */
-export function continueTarget(levelsByCollection: { levels: Level[]; name: string }[], progress: Record<string, LevelProgress>, paid: boolean): { level: Level; stage: StageId; name: string } | null {
+export function continueTarget(levelsByCollection: { levels: Level[]; name: string }[], progress: Record<string, LevelProgress>, paid: boolean, startList?: string): { level: Level; stage: StageId; name: string } | null {
   let best: { level: Level; stage: StageId; name: string; at: number } | null = null;
   for (const { levels, name } of levelsByCollection) {
     for (const level of levels) {
@@ -70,7 +70,8 @@ export function continueTarget(levelsByCollection: { levels: Level[]; name: stri
     }
   }
   if (best) return best;
-  const first = levelsByCollection.find((c) => c.levels.length);
+  // Nothing played yet: Level 1 of the list picked on the welcome screen, else of the first list.
+  const first = levelsByCollection.find((c) => c.levels[0]?.collectionId === startList) ?? levelsByCollection.find((c) => c.levels.length);
   return first ? { level: first.levels[0], stage: 'learn', name: first.name } : null;
 }
 

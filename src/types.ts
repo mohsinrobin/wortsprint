@@ -108,6 +108,10 @@ export interface Settings {
   speedInput: 'choice' | 'typing';
   /** XP the learner wants to earn each day. */
   dailyGoal: number;
+  /** The welcome screen was completed. Learners who already played never see it. */
+  onboarded: boolean;
+  /** List whose Level 1 Home offers before anything was played. */
+  startList: string;
 }
 
 export interface Profile {
