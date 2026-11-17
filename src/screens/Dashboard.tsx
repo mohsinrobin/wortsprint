@@ -116,14 +116,15 @@ export function Dashboard() {
                 icon={<CalendarCheck size={22} weight="bold" />}
                 title={t('dailyReview')}
                 desc={t('dailyReviewDesc')}
-                count={ov.due}
+                count={review.length}
                 tone="text-blue"
-                note={dueOnly < review.length ? `+${review.length - dueOnly} ${t('weakWords').toLowerCase()}` : undefined}
+                // The number is this session's size; more due words wait for the next one.
+                note={ov.due > review.length ? t('dueTotal', { n: ov.due }) : dueOnly < review.length ? `${review.length - dueOnly} ${t('weakWords').toLowerCase()}` : undefined}
                 onClick={() => play(ladderPlay(t('dailyReview'), review))}
               />
             )}
             {weak.length > 0 && <ModeRow icon={<Crosshair size={22} weight="bold" />} title={t('weakTraining')} desc={t('weakTrainingDesc')} count={weak.length} tone="text-pen" onClick={() => play(ladderPlay(t('weakTraining'), weak))} />}
-            {learnedWords.length > 0 && <ModeRow icon={<Stack size={22} weight="bold" />} title={t('customPractice')} desc={t('customPracticeDesc')} count={learnedWords.length} tone="text-ink" onClick={() => play(ladderPlay(t('customPractice'), customWords()))} />}
+            {learnedWords.length > 0 && <ModeRow icon={<Stack size={22} weight="bold" />} title={t('customPractice')} desc={t('customPracticeDesc')} count={Math.min(learnedWords.length, settings.reviewSize)} tone="text-ink" onClick={() => play(ladderPlay(t('customPractice'), customWords()))} />}
           </ul>
         ) : (
           <div className="card flex items-center gap-4 px-5 py-4">

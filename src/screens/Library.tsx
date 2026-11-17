@@ -7,6 +7,8 @@ import { useT } from '../lib/i18n';
 import { PageHeader } from '../components/ui';
 import { buildLevels } from '../engine/levels';
 import { memoryState } from '../engine/srs';
+import { useMemo } from 'react';
+import { WordBrowser } from './CollectionView';
 
 export function Library() {
   const t = useT();
@@ -15,10 +17,13 @@ export function Library() {
   const progress = useStore((s) => s.progress);
   const challenges = useStore((s) => s.challenges);
   const passed = CHALLENGES.filter((_, i) => challenges[i]?.passed).length;
+  const all = useMemo(() => Object.values(words).flat(), [words]);
 
   return (
     <div className="space-y-8">
       <PageHeader title={t('library')} />
+      {/* Finds a word in any list; results appear once something is typed. */}
+      <WordBrowser words={all} mixed />
       <section className="grid gap-4 sm:grid-cols-2">
         {collections.map((c, i) => {
           const list = words[c.id] ?? [];
@@ -39,6 +44,7 @@ export function Library() {
       <section>
         <ChallengeCard passed={passed} total={CHALLENGES.length} onOpen={() => navigate('/mutprobe')} />
       </section>
+
     </div>
   );
 }

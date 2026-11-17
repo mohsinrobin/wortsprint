@@ -112,6 +112,8 @@ export interface Settings {
   onboarded: boolean;
   /** List whose Level 1 Home offers before anything was played. */
   startList: string;
+  /** Say each German word aloud when it appears. */
+  speakWords: boolean;
 }
 
 export interface Profile {

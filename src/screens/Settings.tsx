@@ -68,6 +68,9 @@ export function SettingsScreen() {
           <div className="pb-3">
             <Toggle label={t('sound')} checked={settings.sound} onChange={(v) => update({ sound: v })} />
           </div>
+          <div className="py-3">
+            <Toggle label={t('speakWords')} checked={settings.speakWords} onChange={(v) => update({ speakWords: v })} />
+          </div>
           <div className="pt-3">
             <Toggle label={t('situationHint')} checked={settings.showSituationHint} onChange={(v) => update({ showSituationHint: v })} />
           </div>

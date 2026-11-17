@@ -124,7 +124,11 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
 function LearnCard({ word, index, total, last, onNext, onBack, onQuit }: { word?: Word; index: number; total: number; last: boolean; onNext: () => void; onBack?: () => void; onQuit: () => void }) {
   const t = useT();
   const lang = useStore((s) => s.settings.meaningLang);
+  const speakWords = useStore((s) => s.settings.speakWords);
   const look = useLook();
+  useEffect(() => {
+    if (speakWords && word) speak(word.de);
+  }, [speakWords, word]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') {

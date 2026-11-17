@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoal: DEFAULT_DAILY_GOAL,
   onboarded: false,
   startList: 'a1',
+  speakWords: false,
 };
 
 const EMPTY_PROFILE: Profile = {

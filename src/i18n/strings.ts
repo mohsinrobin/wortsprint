@@ -48,6 +48,7 @@ const en = {
 
   // library
   library: 'Library',
+  dueTotal: '{n} due in total',
   importWords: 'Import words',
   importHelp: 'Paste lines like "der Apfel | apple | আপেল", "Apfel, der — apple", CSV (german,english,bengali) or JSON. Words are split into levels of 20 automatically.',
   chooseFile: 'Choose file',
@@ -191,6 +192,7 @@ const en = {
   diffHelp: 'Sets every timer below; you can still adjust each one. Extreme also turns off typo tolerance.',
   reviewSize: 'Review questions per session',
   sound: 'Sound effects',
+  speakWords: 'Say German words aloud',
   typoTolerance: 'Typo tolerance',
   typo_off: 'Off',
   typo_strict: 'Strict',

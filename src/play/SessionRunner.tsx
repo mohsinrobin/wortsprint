@@ -177,6 +177,14 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
     if (question?.typed) requestAnimationFrame(() => inputRef.current?.focus());
   }, [question]);
 
+  // Optional: say the German word once it is on screen, which is the question
+  // itself for "meaning" and the feedback for every other format.
+  const shown = !!word && (item?.kind === 'meaning' ? !feedback : !!feedback);
+  useEffect(() => {
+    if (settings.speakWords && shown && word) speak(word.de);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, session.step, settings.speakWords]);
+
   const submit = useCallback(
     (choice?: number, timeout = false) => {
       if (!question || !word || feedback || paused) return;
