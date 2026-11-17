@@ -4,8 +4,11 @@ import { createStore, get, set, del, keys } from 'idb-keyval';
 import type { Collection, LevelProgress, Profile, Settings, Word, WordProgress } from '../types';
 import type { ChallengeResult } from '../engine/challenge';
 
+const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+/** "?demo" opens a throwaway database that is filled with sample progress (src/store/demo.ts). */
+export const DEMO = !!params?.has('demo');
 // "?profile=name" keeps a separate database (e.g. for a second learner or testing).
-const profileName = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('profile') : null;
+const profileName = DEMO ? 'demo' : (params?.get('profile') ?? null);
 const store = createStore(profileName ? `wortsprint-${profileName.replace(/[^\w-]/g, '')}` : 'wortsprint', 'kv');
 
 export interface Snapshot {

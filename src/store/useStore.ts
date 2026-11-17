@@ -249,6 +249,12 @@ export const useStore = create<State>((set, get) => {
       if (settings.difficulty !== 'normal' && (Object.keys(normal) as QuestionKind[]).every((k) => settings.timers[k] === normal[k])) {
         settings.timers = { ...DIFFICULTY_TIMERS[settings.difficulty] };
       }
+      if (db.DEMO && !snap.profile) {
+        // Loaded only for "?demo", so the sample data stays out of the normal bundle.
+        const demo = (await import('./demo')).demoData(words, Date.now());
+        Object.assign(snap, demo);
+        await Promise.all([db.saveProgress(demo.progress), db.saveLevels(demo.levels), db.saveProfile(demo.profile), db.saveChallenges(demo.challenges)]);
+      }
       // A Joker covers a day missed since the last visit, before the streak is shown.
       const saved = { ...EMPTY_PROFILE, ...snap.profile };
       const profile = applyJokers(saved, Date.now());
