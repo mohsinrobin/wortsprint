@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WortSprint User Test</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ef; --sheet: #fdfdfb; --ink: #1f2533; --muted: #626a7b; --line: #e1e2dc;
+    --blue: #2a46b0; --blue-soft: #e4e8f6; --ok: #1b7649; --ok-soft: #e0efe6;
+    --bad: #b42838; --bad-soft: #f6e4e5; --warn: #8a6410; --warn-soft: #f6ecd0; --gray-soft: #ecece7;
+    --shadow: 0 1px 2px rgb(31 37 51 / .05), 0 10px 24px -18px rgb(31 37 51 / .35);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12110f; --sheet: #1d1c19; --ink: #efeadf; --muted: #a39d91; --line: #34322d;
+      --blue: #8ea8ff; --blue-soft: #222a45; --ok: #74d69a; --ok-soft: #1b3226;
+      --bad: #ff8a82; --bad-soft: #3d201e; --warn: #ecc262; --warn-soft: #3a2f16; --gray-soft: #2a2925;
+      --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 14px 30px -18px rgb(0 0 0 / .9);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: -.02em; margin: 6px 0 10px; }
+  h2 { font-size: 22px; letter-spacing: -.01em; margin: 48px 0 14px; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  .eyebrow { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .lead { font-size: 18px; color: var(--ink); max-width: 760px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 18px 20px; }
+  .grid { display: grid; gap: 12px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+  .kpi .n { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 14px; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .verdict { border-left: 4px solid var(--blue); margin-top: 20px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; background: var(--gray-soft); }
+  tr:last-child td { border-bottom: 0; }
+  td.c { text-align: center; white-space: nowrap; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .ok { background: var(--ok-soft); color: var(--ok); }
+  .bad { background: var(--bad-soft); color: var(--bad); }
+  .warn { background: var(--warn-soft); color: var(--warn); }
+  .gray { background: var(--gray-soft); color: var(--muted); }
+  .blue { background: var(--blue-soft); color: var(--blue); }
+  .issue { padding: 16px 20px; }
+  .issue + .issue { margin-top: 10px; }
+  .issue .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .issue .title { font-weight: 650; font-size: 16px; flex-basis: 100%; }
+  .issue p { font-size: 15px; margin: 4px 0 0; }
+  code { font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--gray-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 14px; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .two { grid-template-columns: 1fr; }
+    main { padding-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">WortSprint · Test report · 28 November 2026</div>
+  <h1>Five agents used the app as learners, paid for Premium and tried to break the payment</h1>
+  <p class="lead">Local production build (same code as live v2) plus a new dummy payment, branch <code>claude/dummy-payment</code>. Tested on laptop, tablet and phone sizes, two looks, light and dark.</p>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="n">0</div><div class="l">ways to get Premium without paying (normal user)</div></div>
+    <div class="card kpi"><div class="n">132</div><div class="l">pages measured, 0 with sideways scrolling</div></div>
+    <div class="card kpi"><div class="n">4</div><div class="l">major problems (3 fixed in this branch)</div></div>
+    <div class="card kpi"><div class="n">12</div><div class="l">minor and polish items</div></div>
+  </div>
+
+  <div class="card verdict">
+    <h3>Verdict</h3>
+    <p>The free journey works on every device: welcome, learning stages, daily goal, Tagesquiz, Mutprobe, reload and resume. The dummy payment works and held against every attack a normal user can try. The weak spot is <strong>what a paying learner sees right after paying</strong>: Level 6 and Mutprobe 6 still say "Locked" with no reason, because the rules required the earlier levels to be passed first. Update: the owner decided, and the branch now lets a paid learner choose "Open" (everything at once, default) or "Step by step" (decision 0023).</p>
+  </div>
+
+  <h2>How it was tested</h2>
+  <p class="muted">The lead (Opus) built the payment, wrote one shared brief and checked the findings. The heavy browser journeys went to Sonnet; the purely mechanical layout sweep went to Haiku.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Agent</th><th>Model</th><th>Screen</th><th>What it did</th><th>Calls · time</th></tr></thead>
+    <tbody>
+      <tr><td>Laptop learner</td><td><span class="chip blue">Sonnet</span></td><td>1440×900</td><td>New learner day 1, pays, returns; then a month-old learner (<code>?demo</code>) pays</td><td>157 · 14 min</td></tr>
+      <tr><td>Tablet learner</td><td><span class="chip blue">Sonnet</span></td><td>768×1024, 1024×768</td><td>B1 start, form errors, pays yearly, landscape in both looks</td><td>112 · 8 min</td></tr>
+      <tr><td>Phone learner</td><td><span class="chip blue">Sonnet</span></td><td>375×812, 360×640</td><td>Typing stage, keyboard positions, checkout on a phone, pays monthly</td><td>124 · 8 min</td></tr>
+      <tr><td>Attacker</td><td><span class="chip blue">Sonnet</span></td><td>Browser + curl</td><td>Tried to get Premium without paying and to break the payment server</td><td>54 · 4 min</td></tr>
+      <tr><td>Layout sweep</td><td><span class="chip gray">Haiku</span></td><td>3 sizes × 2 looks × 2 modes</td><td>Measured 11 routes each: overflow, tap-target size, tiny text</td><td>26 · 5 min</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin-top:10px">Measured: each agent reported what it saw in the browser. The lead re-checked the top findings in the code and fixed the two that came from the new payment code, then confirmed the fix in the browser. "Inferred" marks a claim reasoned from code or partial evidence.</p>
+
+  <h2>Learner journey, step by step</h2>
+  <div class="legend"><span class="chip ok">works</span><span class="chip warn">works, with a problem</span><span class="chip bad">fails</span><span class="chip gray">not tested</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th class="c">Laptop</th><th class="c">Tablet</th><th class="c">Phone</th></tr></thead>
+    <tbody>
+      <tr><td>Welcome screen picks list and daily goal</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>Level 1 stages: learn, recognise, reverse, recall, type</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip warn">small phone</span></td></tr>
+      <tr><td>Home updates goal ring, week strip, streak</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip gray">—</span></td></tr>
+      <tr><td>Tagesquiz</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip gray">—</span></td><td class="c"><span class="chip warn">−0.0 s</span></td></tr>
+      <tr><td>Library search, free levels 2–5 open</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip gray">—</span></td></tr>
+      <tr><td>Mutprobe 1 (start, fail screen)</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip gray">—</span></td></tr>
+      <tr><td>Premium wall leads to a way to buy</td><td class="c"><span class="chip warn">fixed</span></td><td class="c"><span class="chip warn">fixed</span></td><td class="c"><span class="chip warn">fixed</span></td></tr>
+      <tr><td>Checkout errors (declined, bad card, bad date, empty)</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>Payment with test card, success screen</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>Premium still active after reload; Settings shows plan</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>Session resumes after reload mid-stage</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip gray">—</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>Level 6 right after paying (new learner)</td><td class="c"><span class="chip bad">Locked</span></td><td class="c"><span class="chip bad">Locked</span></td><td class="c"><span class="chip bad">Locked</span></td></tr>
+      <tr><td>Level 6 after paying (learner who passed 1–5, <code>?demo</code>)</td><td class="c"><span class="chip ok">opens</span></td><td class="c"><span class="chip gray">—</span></td><td class="c"><span class="chip gray">—</span></td></tr>
+      <tr><td>Mutprobe 6 right after paying</td><td class="c"><span class="chip bad">Locked</span></td><td class="c"><span class="chip bad">Locked</span></td><td class="c"><span class="chip bad">Locked</span></td></tr>
+      <tr><td>Fahrplan look and dark mode</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+      <tr><td>No sideways scrolling (all 11 routes)</td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td><td class="c"><span class="chip ok">works</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The dummy payment and the attacks on it</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>What was built</h3>
+      <ul>
+        <li><code>npm run pay</code> starts a local payment server on port 4180. It takes the test card 4242 4242 4242 4242 and declines 4000 0000 0000 0002.</li>
+        <li>The server decides price and length: Monthly €4.99 / 31 days, Yearly €39.99 / 365 days (dummy prices).</li>
+        <li>It returns a licence signed with a private key. The app only has the public key, so it can check a licence but never make one.</li>
+        <li>The live site has no key, so it has no checkout and stays exactly as it is.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What still cannot be protected without a backend</h3>
+      <ul>
+        <li>The premium word lists are public JSON files (<code>/collections/a1.json</code>, 354 KB).</li>
+        <li>Someone who rewrites the app's JavaScript in the developer tools skips every check.</li>
+        <li>A licence copied to another browser works there (no accounts).</li>
+        <li>Moving the device clock back would revive an expired licence (inferred).</li>
+      </ul>
+      <p class="muted" style="margin-top:8px">Fix in the SaaS phase: accounts, a licence server, premium lists served only after a check.</p>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:12px"><table>
+    <thead><tr><th>Attack</th><th class="c">Result</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Write <code>true</code>, a JSON object or random text into the saved licence</td><td class="c"><span class="chip ok">blocked</span></td><td>Level 6 and Mutprobe 6 still show the Premium notice</td></tr>
+      <tr><td>Forge a licence with a self-made key</td><td class="c"><span class="chip ok">blocked</span></td><td>Signature check fails</td></tr>
+      <tr><td>Take a real licence and change its end date or plan</td><td class="c"><span class="chip ok">blocked</span></td><td>Signature no longer matches</td></tr>
+      <tr><td>Flip, drop or swap signature parts</td><td class="c"><span class="chip ok">blocked</span></td><td>All refused</td></tr>
+      <tr><td>Plan names <code>__proto__</code>, <code>constructor</code>, <code>lifetime</code>, arrays</td><td class="c"><span class="chip ok">blocked</span></td><td>400 "plan" (the <code>__proto__</code> hole was found and closed by the lead before the run)</td></tr>
+      <tr><td>Send our own <code>price: 0</code>, <code>amount: 1</code>, <code>days: 9999</code></td><td class="c"><span class="chip ok">ignored</span></td><td>Licence still ran 31 days; the server owns the price</td></tr>
+      <tr><td>Declined card, other real-looking card, expired date</td><td class="c"><span class="chip ok">blocked</span></td><td>402 declined / 400 exp</td></tr>
+      <tr><td>Call the server from another website (<code>Origin: evil.example</code>)</td><td class="c"><span class="chip ok">blocked</span></td><td>403; no CORS header</td></tr>
+      <tr><td>Wrong content type, bad JSON, body over 4 KB, other methods and paths</td><td class="c"><span class="chip ok">blocked</span></td><td>415 / 400 / 413 / 404</td></tr>
+      <tr><td>Reach the server from the network</td><td class="c"><span class="chip ok">blocked</span></td><td>Listens on 127.0.0.1 only</td></tr>
+      <tr><td>Find the private key in the app</td><td class="c"><span class="chip ok">blocked</span></td><td>No key in the built files; key file mode 600 and git-ignored</td></tr>
+      <tr><td>Use the store from the console in production (<code>window.__ws</code>)</td><td class="c"><span class="chip ok">blocked</span></td><td>Not present outside dev</td></tr>
+      <tr><td>Copy a real licence to another profile</td><td class="c"><span class="chip warn">works</span></td><td>Expected: needs accounts</td></tr>
+      <tr><td>Read premium words from the JSON files</td><td class="c"><span class="chip warn">works</span></td><td>Expected: needs a backend</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Problems, most important first</h2>
+
+  <div class="card issue">
+    <div class="head"><span class="chip bad">major</span><span class="chip ok">fixed in branch · decision 0023</span><span class="chip blue">measured · all devices</span><div class="title">After paying, Level 6 and Mutprobe 6 show only "Locked"</div></div>
+    <p>A new learner pays, sees "Premium is active", opens Level 6 and gets a lock with no reason. The cause is the rule in decision 0008: a paid learner must pass every earlier level's Boss (and every earlier Mutprobe) first (<code>src/engine/levels.ts:64</code>, <code>src/engine/challenge.ts:36</code>). The Library still shows lock icons on paid levels (inferred from <code>CollectionView.tsx:110</code>). A learner who had passed 1–5 (<code>?demo</code>) got Level 6 open at once.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip bad">major</span><span class="chip ok">fixed in branch</span><span class="chip blue">measured</span><div class="title">The Premium wall said "not on sale yet" and had no way to buy</div></div>
+    <p>The lock notice on Level 6 and Mutprobe 6 still used the live-site text. Now, in a build with payment, it shows "Get Premium" which opens the checkout (checked in the browser). The live site keeps "coming soon".</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip bad">major</span><span class="chip ok">fixed in branch</span><span class="chip blue">measured</span><div class="title">The success screen promised "Every level and every Mutprobe is open now"</div></div>
+    <p>That was not true for a new learner. The text now says Premium levels and Mutproben are part of the plan and each opens when the one before it is passed.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip bad">major</span><span class="chip gray">open</span><span class="chip warn">inferred · small phones</span><div class="title">On a 360×640 phone the typing answer and Check button may sit under the keyboard</div></div>
+    <p>When the compact keyboard layout did not switch on, the answer line was at y 377–383 and Check at 463–511, below an expected keyboard top of about 376. On 375×812 everything fit. The emulator cannot open a real keyboard, so this needs one look on a real phone.</p>
+  </div>
+
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured · root cause found</span><div class="title">Tagesquiz summary shows "Avg. response −0.0s"</div></div>
+    <p>The timer takes its start from <code>performance.now()</code> but the first animation frame carries an earlier timestamp, so a very fast answer gets a negative time (<code>src/components/Timer.tsx:33–36</code>). Real learners rarely answer within one frame; fix with a floor of 0.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured</span><div class="title">The shown answer can be marked wrong when typed exactly</div></div>
+    <p>Feedback shows "die Disco, Disko(thek)" and "der Zentimeter, cm"; typing exactly that gives "Not quite". Typing "die Disco" or "der Zentimeter" is accepted.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured</span><div class="title">Typo in the word list: "appitite"</div></div>
+    <p><code>data/raw/a1.txt:23</code>. Content changes do not reach existing installs yet (CLAUDE.md gotcha 1), so it waits for the content-update fix.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured</span><div class="title">Checkout form checks only on the server, one error at a time</div></div>
+    <p>An empty form goes to the server and comes back with one message; the field is not highlighted; a "declined" message stays while the card is edited; the browser console logs the 400/402. Yearly is preselected, so "Pay €39.99" is one tap away.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured</span><div class="title">Some tap targets are smaller than 40 px</div></div>
+    <p>Back and theme buttons 36 px, pronounce button 32 px, text links on Settings and Privacy 16–24 px high.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured once by the lead</span><div class="title">The welcome answers can be lost if the page reloads right after "Start learning"</div></div>
+    <p>Settings are saved with a delay (by design, CLAUDE.md gotcha 7). A reload within about a second showed the welcome screen again. Rare for a person, easy to hit in a demo.</p>
+  </div>
+  <div class="card issue">
+    <div class="head"><span class="chip warn">minor</span><span class="chip blue">measured</span><div class="title">Smaller layout and copy issues</div></div>
+    <ul>
+      <li>Mutprobe list is one column of 50 rows on tablet and laptop (page 4,102 px tall).</li>
+      <li>Premium page shows no prices; "Test mode" appears twice; on a phone the "Get Premium" button sits under the bottom bar until you scroll.</li>
+      <li>Settings shows "Your plan: Premium" without the end date; no renew or cancel option.</li>
+      <li>Boss summary shows only the last stage's XP (+232 while the header says 1,370).</li>
+      <li>Look and theme are saved per site, not per profile (harmless for real users).</li>
+      <li>Payment server issues unlimited licences and keeps no record, so nothing can be revoked (fine for a dummy).</li>
+    </ul>
+  </div>
+
+  <h2>Notes for the investor demo</h2>
+  <div class="card">
+    <ul>
+      <li>Laptop screens feel empty: content is a 900 px column in 1,440 px, quiz cards use about a third of the width.</li>
+      <li>On tablet, learn and quiz cards float in a mostly empty screen; the Next button is 576 px wide.</li>
+      <li>The Fahrplan look (departure board) was called out as the most premium-looking on every device.</li>
+      <li>The success screen has no plan name, price or receipt.</li>
+      <li>Tagesquiz uses 8-second timers on words a new learner has never seen; two of ten timed out.</li>
+      <li>For a pitch, start from <code>?demo</code>: a learner with progress pays and Level 6 opens at once.</li>
+    </ul>
+  </div>
+
+  <h2>Not tested</h2>
+  <div class="card">
+    <ul>
+      <li>A real phone: on-screen keyboard, install, offline start.</li>
+      <li>Passing Mutprobe 1–5 and then opening Mutprobe 6 as a paid learner.</li>
+      <li>A Boss stage in landscape; the checkout form at 360×640 and in Fahrplan dark.</li>
+      <li>A signed but expired licence and the clock rollback (cannot be made without the server's key).</li>
+      <li>Keyboard-only navigation.</li>
+    </ul>
+  </div>
+
+  <h2>Decisions for the owner</h2>
+  <div class="card">
+    <ul>
+      <li><strong>What does paying open?</strong> <span class="chip ok">decided and built</span> The owner chose: a paid learner picks the level order right after paying, and can change it in Settings. "Open" (default) opens every Premium level and Mutprobe at once. "Step by step" opens each one after the one before; a locked level names the Boss to pass and lets the learner take it straight away. Decision 0023. Re-tested on phone and laptop: both orders, the test-out Boss, the switch in Settings, and no change for free learners.</li>
+      <li><strong>Fix the minor items now?</strong> Timer floor, answer form, tap targets and checkout field checks are each small.</li>
+      <li><strong>Merge the dummy payment?</strong> It is off on the live site, so merging changes nothing for testers, but it does put a checkout screen into the code.</li>
+    </ul>
+  </div>
+
+  <footer>Built by the lead agent from five agent reports, with the top findings re-checked in code and in the browser. Branch <code>claude/dummy-payment</code>, not committed yet.</footer>
+</main>
+</body>
+</html>

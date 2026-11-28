@@ -3,6 +3,8 @@ import { ArrowLeft, Sparkle } from '@phosphor-icons/react';
 import type { MemoryState } from '../types';
 import { useT } from '../lib/i18n';
 import { navigate } from '../lib/router';
+import { PAY_ENABLED, PLANS } from '../lib/premium';
+import { useStore } from '../store/useStore';
 
 export const STATE_COLOR: Record<MemoryState, string> = {
   new: 'bg-line',
@@ -93,13 +95,21 @@ export function Empty({ children }: { children: ReactNode }) {
 /** Shown in place of a level or Mutprobe that needs premium. */
 export function PremiumNotice({ body }: { body: string }) {
   const t = useT();
+  const lang = useStore((s) => s.settings.uiLang);
   return (
     <div className="card mx-auto max-w-md p-6 text-center">
       <Sparkle size={32} weight="fill" className="mx-auto text-gold" aria-hidden />
       <h2 className="mt-3 text-xl font-semibold">{t('premiumTitle')}</h2>
       <p className="mt-2 text-[15px] text-pencil">{body}</p>
-      <p className="mt-3 text-[15px] text-pencil">{t('premiumSoon')}</p>
-      <button className="btn-ghost mt-5 w-full" onClick={() => navigate('/premium')}>
+      {PAY_ENABLED && <p className="mt-2 text-[15px] font-medium">{t('premiumFrom', { price: (PLANS.month.cents / 100).toLocaleString(lang, { style: 'currency', currency: 'EUR' }) })}</p>}
+      {/* A test build can sell Premium, so the notice offers the checkout instead of "coming soon". */}
+      {!PAY_ENABLED && <p className="mt-3 text-[15px] text-pencil">{t('premiumSoon')}</p>}
+      {PAY_ENABLED && (
+        <button className="btn-primary mt-5 w-full" onClick={() => navigate('/checkout')}>
+          <Sparkle size={18} weight="fill" aria-hidden /> {t('buyPremium')}
+        </button>
+      )}
+      <button className={`btn-ghost w-full ${PAY_ENABLED ? 'mt-2' : 'mt-5'}`} onClick={() => navigate('/premium')}>
         {t('premiumMore')}
       </button>
     </div>

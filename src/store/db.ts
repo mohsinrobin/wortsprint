@@ -32,9 +32,16 @@ export async function loadSnapshot(): Promise<Snapshot> {
     get<Record<string, string>>('bundleVersions', store),
     get<Record<string, ChallengeResult>>('challenges', store),
   ]);
+  // Damaged entries (null, wrong type) are dropped here, so one bad record cannot crash every start.
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const ownObjects = <T,>(rec: unknown) => (isObj(rec) ? (Object.fromEntries(Object.entries(rec).filter(([, v]) => isObj(v))) as Record<string, T>) : undefined);
+  const lists = Array.isArray(collections) ? collections.filter((c) => isObj(c) && typeof c.id === 'string') : undefined;
   const words: Record<string, Word[]> = {};
-  for (const c of collections ?? []) words[c.id] = (await get<Word[]>(`words:${c.id}`, store)) ?? [];
-  return { collections, words, progress, levels, settings, profile, bundleVersions, challenges };
+  for (const c of lists ?? []) {
+    const list = await get<Word[]>(`words:${c.id}`, store);
+    words[c.id] = Array.isArray(list) ? list.filter((w) => isObj(w) && typeof w.id === 'string' && typeof w.de === 'string') : [];
+  }
+  return { collections: lists, words, progress: ownObjects(progress), levels: ownObjects(levels), settings: isObj(settings) ? settings : undefined, profile: isObj(profile) ? profile : undefined, bundleVersions: isObj(bundleVersions) ? (bundleVersions as Record<string, string>) : undefined, challenges: ownObjects(challenges) };
 }
 
 export const saveCollections = (c: Collection[]) => set('collections', c, store);
@@ -45,6 +52,9 @@ export const saveLevels = (l: Record<string, LevelProgress>) => set('levels', l,
 export const saveSettings = (s: Settings) => set('settings', s, store);
 export const saveProfile = (p: Profile) => set('profile', p, store);
 export const saveChallenges = (c: Record<string, ChallengeResult>) => set('challenges', c, store);
+// The Premium licence as the payment server sent it; it is checked again on every start.
+export const loadLicense = () => get<string>('license', store);
+export const saveLicense = (token: string) => set('license', token, store);
 export const saveBundleVersions = (v: Record<string, string>) => set('bundleVersions', v, store);
 
 export async function clearAll(): Promise<void> {

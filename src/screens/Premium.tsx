@@ -6,6 +6,7 @@ import { useStore } from '../store/useStore';
 import { useT } from '../lib/i18n';
 import { navigate } from '../lib/router';
 import { mailto } from '../lib/legal';
+import { PAY_ENABLED, PLANS, useLicense, type Plan as PlanId } from '../lib/premium';
 import { PageHeader } from '../components/ui';
 import { FREE_LEVELS, LEVEL_SIZE } from '../engine/levels';
 import { CHALLENGES, FREE_CHALLENGES } from '../engine/challenge';
@@ -14,6 +15,8 @@ export function PremiumPage() {
   const t = useT();
   const words = useStore((s) => s.words);
   const lang = useStore((s) => s.settings.uiLang);
+  const license = useLicense();
+  const price = (p: PlanId) => (PLANS[p].cents / 100).toLocaleString(lang, { style: 'currency', currency: 'EUR' });
   const lists = Object.values(words);
   const n = (x: number) => x.toLocaleString(lang);
   const total = lists.reduce((sum, l) => sum + l.length, 0);
@@ -22,7 +25,7 @@ export function PremiumPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title={t('premiumPageTitle')} subtitle={t('premiumSoon')} back={() => (window.history.length > 1 ? window.history.back() : navigate('/'))} />
+      <PageHeader title={t('premiumPageTitle')} subtitle={license ? t('paidTitle') : PAY_ENABLED ? t('checkoutTest') : t('premiumSoon')} back={() => (window.history.length > 1 ? window.history.back() : navigate('/'))} />
       <p className="mb-6 text-[17px] leading-relaxed">{t('premiumLead')}</p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -32,19 +35,42 @@ export function PremiumPage() {
           <Item>{t('free_daily')}</Item>
           <Item>{t('free_themes')}</Item>
         </Plan>
-        <Plan title={t('planPremium')} note={t('premiumSoon')} gold>
+        <Plan title={t('planPremium')} note={license ? t('paidTitle') : PAY_ENABLED ? t('premiumFrom', { price: price('month') }) : t('premiumSoon')} gold>
           <Item gold>{t('prem_levels', { levels: n(levels), n: n(total) })}</Item>
           <Item gold>{t('prem_mutprobe', { n: CHALLENGES.length })}</Item>
           <Item gold>{t('prem_all')}</Item>
+          {PAY_ENABLED && !license && (
+            <li className="border-t border-line pt-3 text-[15px]">
+              <div>{t('planPer_month', { price: price('month') })}</div>
+              <div>{t('planPer_year', { price: price('year') })} <span className="text-sm font-medium text-ok">{t('planYearNote')}</span></div>
+            </li>
+          )}
         </Plan>
       </div>
 
+      {PAY_ENABLED && !license && (
+        <div className="card mt-4 p-5 text-center">
+          <p className="mb-3 text-sm text-pencil">{t('premiumTerms')}</p>
+          <button className="btn-primary w-full py-3 text-base sm:w-auto sm:px-8" onClick={() => navigate('/checkout')}>
+            <Sparkle size={18} weight="fill" aria-hidden /> {t('buyPremium')}
+          </button>
+        </div>
+      )}
+      {PAY_ENABLED && license && (
+        <div className="card mt-4 p-5 text-center">
+          <p className="font-medium">{t(license.plan === 'year' ? 'planName_year' : 'planName_month')}</p>
+          <p className="mt-1 text-[15px]">{t('paidUntil', { date: new Date(license.exp).toLocaleDateString(lang, { dateStyle: 'long' }) })}</p>
+          <p className="mt-1 text-sm text-pencil">{t('premiumNoRenew')}</p>
+        </div>
+      )}
+      {!PAY_ENABLED && (
       <div className="card mt-4 p-5 text-center">
         <a className="btn-primary w-full py-3 text-base sm:w-auto sm:px-8" href={mailto(t('premiumMailSubject'), t('premiumMailBody'))}>
           <EnvelopeSimple size={18} weight="bold" aria-hidden /> {t('premiumNotify')}
         </a>
         <p className="mx-auto mt-3 max-w-sm text-sm text-pencil">{t('premiumNotifyHelp')}</p>
       </div>
+      )}
 
     </div>
   );

@@ -64,6 +64,7 @@ const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, onQuit }: Props) {
   const t = useT();
   const settings = useStore((s) => s.settings);
+  const updateSettings = useStore((s) => s.updateSettings);
   const wordsByCollection = useStore((s) => s.words);
   const recordAnswer = useStore((s) => s.recordAnswer);
   const wordById = useStore((s) => s.wordById);
@@ -100,6 +101,8 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
   const exam = isBoss || isChallenge;
   const timed = mode.type === 'speed' || exam || isQuiz;
   const canPause = !timed;
+  // Tests keep their countdown; learning and review questions can wait for the learner (decision 0024).
+  const relaxed = settings.noTimer && !timed;
   // Mutprobe always runs on the Hard timers, whatever the settings say.
   const limitMs = !item ? 0 : isChallenge ? DIFFICULTY_TIMERS.hard[item.kind] * 1000 : timeLimitMs(settings, item.kind, isBoss);
   const [lives, setLives] = useState(LIVES);
@@ -329,7 +332,7 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
             <Pause size={18} weight="bold" />
           </button>
         ) : null}
-        <Timer limitMs={limitMs} running={!feedback && !paused} resetKey={session.step} elapsedRef={elapsedRef} onTimeout={() => submit(undefined, true)} onTick={(s) => s <= 3 && s > 0 && timed && sfx('tick', settings.sound)} />
+        <Timer limitMs={limitMs} running={!feedback && !paused} countdown={!relaxed} resetKey={session.step} elapsedRef={elapsedRef} onTimeout={() => submit(undefined, true)} onTick={(s) => s <= 3 && s > 0 && timed && sfx('tick', settings.sound)} />
       </div>
 
       {mode.type === 'speed' && (
@@ -475,6 +478,20 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
             </button>
             <span className="text-[15px] text-pencil">{meaning}</span>
           </div>
+          {feedback.verdict === 'timeout' && !timed && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-pencil">
+              {settings.noTimer ? (
+                t('timerOffDone')
+              ) : (
+                <>
+                  <span>{t('timerOffHint')}</span>
+                  <button onClick={() => updateSettings({ noTimer: true })} className="btn-ghost !px-3 !py-1.5 text-sm">
+                    {t('timerOffButton')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {!feedback.ok && !timed && (
             <button ref={continueRef} onClick={advance} className="btn-primary mt-4 w-full">
               {t('continue')}

@@ -23,6 +23,7 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
   const [tab, setTab] = useState<'levels' | 'words'>('levels');
   const [selecting, setSelecting] = useState(false);
   const paid = usePaid();
+  const order = useStore((s) => s.settings.levelOrder);
 
   const levels = useMemo(() => buildLevels(collectionId, words ?? []), [collectionId, words]);
   if (!collection) {
@@ -83,7 +84,7 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {levels.map((l) => {
               const lp = levelProgress[l.key];
-              const unlocked = isLevelUnlocked(levels, l.index, levelProgress, paid);
+              const unlocked = isLevelUnlocked(levels, l.index, levelProgress, paid, order);
               const premium = levelNeedsPremium(l.index, paid);
               const mastered = lp?.mastered || (lp?.bossPassed && checkMastery(l, lp, progress).mastered);
               const states = l.words.map((w) => memoryState(progress[w.id]));
@@ -92,8 +93,8 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
               return (
                 <button
                   key={l.key}
-                  onClick={() => (selecting ? !premium && toggleSelected(l.key) : (unlocked || premium) && navigate(`/c/${encodeURIComponent(collectionId)}/l/${l.index}`))}
-                  className={`card relative p-4 text-left transition ${premium ? 'opacity-60 hover:border-pencil' : unlocked || selecting ? 'hover:border-pencil' : 'cursor-not-allowed opacity-50'} ${isSel && selecting ? '!border-blue ring-1 ring-blue' : ''}`}
+                  onClick={() => (selecting ? !premium && toggleSelected(l.key) : navigate(`/c/${encodeURIComponent(collectionId)}/l/${l.index}`))}
+                  className={`card relative p-4 text-left transition ${premium ? 'opacity-60 hover:border-pencil' : unlocked || selecting ? 'hover:border-pencil' : 'opacity-50 hover:border-pencil'} ${isSel && selecting ? '!border-blue ring-1 ring-blue' : ''}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="text-sm font-medium text-pencil">{t('level')}</div>

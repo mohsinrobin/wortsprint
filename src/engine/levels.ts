@@ -1,5 +1,5 @@
 // Level structure (20 words each), stage flow and completion rules.
-import type { LevelProgress, QuestionKind, StageId, StageResult, Word, WordProgress } from '../types';
+import type { LevelOrder, LevelProgress, QuestionKind, StageId, StageResult, Word, WordProgress } from '../types';
 import { memoryState } from './srs';
 import type { SessionSummary } from './session';
 
@@ -61,11 +61,12 @@ export const FREE_LEVELS = 5;
 
 export const levelNeedsPremium = (index: number, paid: boolean) => !paid && index >= FREE_LEVELS;
 
-/** Free levels are always open. Premium levels need every level before them passed. */
-export function isLevelUnlocked(levels: Level[], index: number, progress: Record<string, LevelProgress>, paid: boolean): boolean {
+/** Free levels are always open. Premium levels are open for a paid learner, or in "steps"
+ *  order once the Boss of the level just before is passed (decision 0023). */
+export function isLevelUnlocked(levels: Level[], index: number, progress: Record<string, LevelProgress>, paid: boolean, order: LevelOrder): boolean {
   if (index < FREE_LEVELS) return true;
   if (!paid) return false;
-  return levels.slice(0, index).every((l) => !!progress[l.key]?.bossPassed);
+  return order === 'open' || !!progress[levels[index - 1]?.key]?.bossPassed;
 }
 
 export function isStageUnlocked(lp: LevelProgress | undefined, stage: StageId): boolean {

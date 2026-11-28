@@ -8,7 +8,7 @@ import { usePaid } from '../lib/premium';
 import { useLook } from '../lib/look';
 import { Empty, PageHeader, PremiumNotice, ProgressBar } from '../components/ui';
 import { Tick } from '../components/marks';
-import { CHALLENGES, READY_AT, challengeNeedsPremium, challengeTiers, isChallengeUnlocked, readiness } from '../engine/challenge';
+import { CHALLENGES, READY_AT, bestChallenge, challengeNeedsPremium, challengeTiers, isChallengeUnlocked, readiness } from '../engine/challenge';
 import { challengePlay } from '../play/configs';
 
 const TIER_NAME: Record<string, string> = { a1: 'A1', a2: 'A2', b1: 'B1', extra: 'Extra' };
@@ -19,9 +19,13 @@ export function MutprobeList() {
   const t = useT();
   const results = useStore((s) => s.challenges);
   const paid = usePaid();
+  const order = useStore((s) => s.settings.levelOrder);
   const progress = useStore((s) => s.progress);
   const passed = CHALLENGES.filter((_, i) => results[i]?.passed).length;
   const current = CHALLENGES.findIndex((_, i) => !results[i]?.passed);
+  // Only recommend once some of its words are known; "0% ready" helps nobody.
+  const bestIndex = bestChallenge(results, progress, paid, order);
+  const best = bestIndex !== null && readiness(CHALLENGES[bestIndex], progress) > 0 ? bestIndex : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -38,23 +42,35 @@ export function MutprobeList() {
         </div>
       </div>
 
+      {best !== null && (
+        <div className="card flex flex-col gap-3 border-pen/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold uppercase tracking-wide text-pen">{t('mutprobeBest')}</div>
+            <p className="mt-0.5 text-[15px]">{t('mutprobeBestNote', { n: best + 1, pct: `${pct(readiness(CHALLENGES[best], progress))}%` })}</p>
+          </div>
+          <button className="btn-primary shrink-0" onClick={() => navigate(`/mutprobe/${best}`)}>Mutprobe {best + 1}</button>
+        </div>
+      )}
+
       <ol className="card divide-y divide-line overflow-hidden">
         {CHALLENGES.map((ids, i) => {
           const r = results[i];
-          const open = isChallengeUnlocked(i, results, paid);
+          const open = isChallengeUnlocked(i, results, paid, order);
           const premium = challengeNeedsPremium(i, paid);
           const ready = readiness(ids, progress);
           const isNext = i === current;
           return (
             <li key={i}>
               <button
-                disabled={!open && !premium}
                 onClick={() => navigate(`/mutprobe/${i}`)}
-                className={`flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors sm:px-5 ${isNext ? 'bg-pen-soft/50' : ''} ${open ? 'hover:bg-ink/[0.03]' : premium ? 'opacity-60 hover:bg-ink/[0.03]' : 'opacity-50'}`}
+                className={`flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors sm:px-5 ${isNext ? 'bg-pen-soft/50' : ''} ${open ? 'hover:bg-ink/[0.03]' : premium ? 'opacity-60 hover:bg-ink/[0.03]' : 'opacity-50 hover:bg-ink/[0.03]'}`}
               >
                 <Number n={i + 1} state={r?.passed ? 'passed' : isNext ? 'next' : 'idle'} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{tierLabel(ids)}</span>
+                  <span className="block font-semibold">
+                    {tierLabel(ids)}
+                    {i === best && <span className="ml-2 rounded-full bg-pen-soft px-2 py-0.5 align-middle text-xs font-semibold text-pen">{t('mutprobeBest')}</span>}
+                  </span>
                   <span className="block text-sm text-pencil">
                     {open ? t('readyPct', { n: pct(ready) }) : premium ? t('premium') : t('locked')}
                     {r && r.attempts > 0 && <> · {t('bestRun', { n: r.best, total: ids.length })}</>}
@@ -74,6 +90,7 @@ export function MutprobeDetail({ index }: { index: number }) {
   const t = useT();
   const results = useStore((s) => s.challenges);
   const paid = usePaid();
+  const order = useStore((s) => s.settings.levelOrder);
   const progress = useStore((s) => s.progress);
   const startPlay = useStore((s) => s.startPlay);
   const ids = CHALLENGES[index];
@@ -87,14 +104,28 @@ export function MutprobeDetail({ index }: { index: number }) {
       </div>
     );
   }
-  if (!ids || !isChallengeUnlocked(index, results, paid)) {
+  if (!ids || !isChallengeUnlocked(index, results, paid, order)) {
     return (
       <div className="mx-auto max-w-2xl">
         <PageHeader title={`Mutprobe ${index + 1}`} back={back} />
-        <Empty>
-          <Lock size={20} weight="bold" className="mx-auto mb-2" />
-          {t('locked')}
-        </Empty>
+        {ids && index > 0 ? (
+          <div className="card mx-auto max-w-md p-6 text-center">
+            <Lock size={32} weight="bold" className="mx-auto text-pencil" aria-hidden />
+            <h2 className="mt-3 text-xl font-semibold">{t('lockedChallengeReason', { n: index })}</h2>
+            <button className="btn-primary mt-5 w-full" onClick={() => navigate(`/mutprobe/${index - 1}`)}>
+              {t('goToChallenge', { n: index })}
+            </button>
+            <p className="mt-5 text-sm text-pencil">{t('lockedOrderHint')}</p>
+            <button className="btn-ghost mt-2 w-full" onClick={() => navigate('/settings')}>
+              {t('navSettings')}
+            </button>
+          </div>
+        ) : (
+          <Empty>
+            <Lock size={20} weight="bold" className="mx-auto mb-2" />
+            {t('locked')}
+          </Empty>
+        )}
       </div>
     );
   }
@@ -149,11 +180,13 @@ function ReadyMeter({ value }: { value: number }) {
 
 function Rules() {
   const t = useT();
+  const paid = usePaid();
+  const order = useStore((s) => s.settings.levelOrder);
   const rows: [ReactNode, string][] = [
     [<ProhibitInset key="a" size={18} weight="bold" />, t('rule_noLearn')],
     [<Clock key="b" size={18} weight="bold" />, t('rule_timer')],
     [<Heart key="c" size={18} weight="fill" />, t('rule_lives')],
-    [<ListNumbers key="d" size={18} weight="bold" />, t('rule_order')],
+    [<ListNumbers key="d" size={18} weight="bold" />, t(paid ? (order === 'open' ? 'rule_orderOpen' : 'rule_orderSteps') : 'rule_order')],
   ];
   return (
     <ul className="grid gap-2 text-[15px] sm:grid-cols-2">

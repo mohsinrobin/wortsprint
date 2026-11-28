@@ -1,5 +1,5 @@
 // Builders for the different kinds of play sessions.
-import type { LevelProgress, StageId, Word, WordProgress } from '../types';
+import type { LevelOrder, LevelProgress, StageId, Word, WordProgress } from '../types';
 import type { Level } from '../engine/levels';
 import { STAGES, isLevelUnlocked, isStageUnlocked } from '../engine/levels';
 import { reviewPriority } from '../engine/srs';
@@ -53,17 +53,18 @@ export function nextStage(lp: LevelProgress | undefined): StageId | null {
 }
 
 /** Where "Continue learning" should go: the most recent unfinished level. */
-export function continueTarget(levelsByCollection: { levels: Level[]; name: string }[], progress: Record<string, LevelProgress>, paid: boolean, startList?: string): { level: Level; stage: StageId; name: string } | null {
+export function continueTarget(levelsByCollection: { levels: Level[]; name: string }[], progress: Record<string, LevelProgress>, paid: boolean, order: LevelOrder, startList?: string): { level: Level; stage: StageId; name: string } | null {
   let best: { level: Level; stage: StageId; name: string; at: number } | null = null;
   for (const { levels, name } of levelsByCollection) {
     for (const level of levels) {
       const lp = progress[level.key];
       if (!lp?.lastPlayed) continue;
       let target: Level | undefined = level;
-      let stage = nextStage(lp);
+      // A passed Boss finishes the level, also when it was taken straight from a lock card.
+      let stage = lp.bossPassed ? null : nextStage(lp);
       if (!stage) {
         target = levels[level.index + 1];
-        if (!target || !isLevelUnlocked(levels, target.index, progress, paid)) continue;
+        if (!target || !isLevelUnlocked(levels, target.index, progress, paid, order)) continue;
         stage = nextStage(progress[target.key]) ?? 'learn';
       }
       if (!best || lp.lastPlayed > best.at) best = { level: target, stage, name, at: lp.lastPlayed };

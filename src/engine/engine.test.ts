@@ -241,24 +241,35 @@ describe('levels and mastery', () => {
     expect(levels.map((l) => l.words.length)).toEqual([20, 20, 5]);
   });
 
-  it('opens levels 1–5 freely; level 6 needs premium and levels 1–5 passed', () => {
+  it('opens levels 1–5 freely; level 6+ needs premium, then follows the chosen order', () => {
     const many = Array.from({ length: 140 }, (_, i) => word(`w${i}, das`, `x${i}`, 'noun', i));
     const levels = buildLevels('t', many);
-    const done = Object.fromEntries(levels.slice(0, 6).map((l) => [l.key, { ...emptyLevelProgress(l.key), bossPassed: true }]));
-    const upTo4 = Object.fromEntries(levels.slice(0, 4).map((l) => [l.key, { ...emptyLevelProgress(l.key), bossPassed: true }]));
-    expect(isLevelUnlocked(levels, 4, {}, false)).toBe(true); // level 5: open with no progress
-    expect(isLevelUnlocked(levels, 5, done, false)).toBe(false); // level 6: not paid
-    expect(isLevelUnlocked(levels, 5, done, true)).toBe(true); // paid, level 5 done
-    expect(isLevelUnlocked(levels, 5, upTo4, true)).toBe(false); // paid, level 5 not done
+    const boss = (...idx: number[]) => Object.fromEntries(idx.map((i) => [levels[i].key, { ...emptyLevelProgress(levels[i].key), bossPassed: true }]));
+    expect(isLevelUnlocked(levels, 4, {}, false, 'steps')).toBe(true); // level 5: open with no progress
+    expect(isLevelUnlocked(levels, 5, boss(0, 1, 2, 3, 4), false, 'open')).toBe(false); // level 6: not paid
+    expect(isLevelUnlocked(levels, 6, {}, true, 'open')).toBe(true); // paid, open: level 7 with nothing passed
+    expect(isLevelUnlocked(levels, 5, {}, true, 'steps')).toBe(false); // paid, steps: level 5 Boss not passed
+    expect(isLevelUnlocked(levels, 5, boss(4), true, 'steps')).toBe(true); // only the Boss just before counts ("test out")
+    expect(isLevelUnlocked(levels, 6, boss(4), true, 'steps')).toBe(false); // level 7 waits for level 6's Boss
   });
 
-  it('opens Mutprobe 1–5 freely; 6 needs premium and 1–5 passed', async () => {
+  it('recommends the open, unpassed Mutprobe the learner knows best', async () => {
+    const { bestChallenge, CHALLENGES } = await import('./challenge');
+    const known = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { ...emptyProgress(id), encounters: 6, correct: 6, strength: 80, interval: 10 * 86400000, due: Date.now() + 9e9 }]));
+    expect(bestChallenge({}, {}, false, 'open')).toBe(0); // nothing known: the first test
+    expect(bestChallenge({}, known(CHALLENGES[3]), false, 'open')).toBe(3);
+    expect(bestChallenge({ '3': { attempts: 1, passed: true, best: 20, lastPlayed: 1 } }, known(CHALLENGES[3]), false, 'open')).not.toBe(3);
+    expect(bestChallenge({}, known(CHALLENGES[7]), false, 'open')).not.toBe(7); // Premium, not paid
+  });
+
+  it('opens Mutprobe 1–5 freely; 6+ needs premium, then follows the chosen order', async () => {
     const { isChallengeUnlocked } = await import('./challenge');
-    const passed = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [String(i), { attempts: 1, passed: true, best: 20, lastPlayed: 1 }]));
-    expect(isChallengeUnlocked(4, {}, false)).toBe(true);
-    expect(isChallengeUnlocked(5, { '0': passed['0'] }, true)).toBe(false);
-    expect(isChallengeUnlocked(5, passed, false)).toBe(false);
-    expect(isChallengeUnlocked(5, passed, true)).toBe(true);
+    const pass = (...idx: number[]) => Object.fromEntries(idx.map((i) => [String(i), { attempts: 1, passed: true, best: 20, lastPlayed: 1 }]));
+    expect(isChallengeUnlocked(4, {}, false, 'steps')).toBe(true);
+    expect(isChallengeUnlocked(5, pass(0, 1, 2, 3, 4), false, 'open')).toBe(false);
+    expect(isChallengeUnlocked(9, {}, true, 'open')).toBe(true);
+    expect(isChallengeUnlocked(5, pass(0, 1, 2, 3), true, 'steps')).toBe(false);
+    expect(isChallengeUnlocked(5, pass(4), true, 'steps')).toBe(true);
   });
 
   it('passes the boss at 85% overall and 80% typing', () => {
@@ -337,6 +348,13 @@ describe('stats', () => {
       expect(currentStreak([...p.practiceDays, day(0)], noon, p.frozenDays)).toBe(3);
     });
 
+    it('treats a damaged Joker count as at most JOKER_MAX instead of looping forever', () => {
+      for (const jokers of [Infinity, 1e12, -5, NaN, '3' as unknown as number]) {
+        const p = applyJokers({ ...base, practiceDays: [day(2)], jokers }, noon);
+        expect(p.jokers).toBeLessThanOrEqual(2);
+      }
+    });
+
     it('keeps the Jokers when they cannot cover every missed day, or when no day was missed', () => {
       const twoMissed = { ...base, practiceDays: [day(3)], jokers: 1 };
       expect(applyJokers(twoMissed, noon)).toBe(twoMissed);
@@ -398,6 +416,13 @@ describe('tagesquiz', () => {
       expect(w.pos).toBe('verb');
     }
     expect(wordOfDay(words, '2026-11-17')?.id).toBe(wordOfDay(words, '2026-11-17')?.id);
+  });
+
+  it('starts easy: four A1 words, then three A2, then three B1', () => {
+    const lists = quizWords(words, '2026-11-17').map((w) => w.collectionId);
+    expect(lists).toEqual(['a1', 'a1', 'a1', 'a1', 'a2', 'a2', 'a2', 'b1', 'b1', 'b1']);
+    // With only A1 installed the quiz still has ten words.
+    expect(quizWords({ a1: words.a1 }, '2026-11-17')).toHaveLength(10);
   });
 
   it('asks each word once, in the given order, as multiple choice', () => {

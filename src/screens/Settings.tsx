@@ -10,11 +10,14 @@ import { navigate } from '../lib/router';
 import { DAILY_GOALS } from '../engine/tuning';
 import { mailto } from '../lib/legal';
 import { useInstall } from '../lib/install';
+import { useLicense } from '../lib/premium';
 
 const KINDS: QuestionKind[] = ['meaning', 'reverse', 'typing', 'situation', 'speed'];
 
 export function SettingsScreen() {
   const t = useT();
+  const license = useLicense();
+  const paid = license !== null;
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
   const resetProgress = useStore((s) => s.resetProgress);
@@ -54,6 +57,11 @@ export function SettingsScreen() {
         <Field label={`${t('dailyGoal')}: ${settings.dailyGoal} XP`} help={t('goalHelp')}>
           <Segmented<string> value={String(settings.dailyGoal)} onChange={(v) => update({ dailyGoal: Number(v) })} options={DAILY_GOALS.map((g) => ({ value: String(g), label: t(`goal_${g}`) }))} />
         </Field>
+        {paid && (
+          <Field label={t('levelOrder')} help={t('levelOrderHelp')}>
+            <Segmented<Settings['levelOrder']> value={settings.levelOrder} onChange={(v) => update({ levelOrder: v })} options={(['open', 'steps'] as const).map((v) => ({ value: v, label: t(`order_${v}`) }))} />
+          </Field>
+        )}
         <Field label={t('difficulty')} help={t('diffHelp')}>
           <Segmented<Settings['difficulty']>
             value={settings.difficulty}
@@ -61,6 +69,10 @@ export function SettingsScreen() {
             options={(['easy', 'normal', 'hard', 'extreme'] as const).map((d) => ({ value: d, label: t(`diff_${d}`) }))}
           />
         </Field>
+        <div>
+          <Toggle label={t('noTimer')} checked={settings.noTimer} onChange={(v) => update({ noTimer: v })} />
+          <div className="mt-1.5 text-sm text-pencil">{t('noTimerHelp')}</div>
+        </div>
         <Field label={`${t('reviewSize')}: ${settings.reviewSize}`}>
           <input type="range" min={10} max={100} step={5} value={settings.reviewSize} onChange={(e) => update({ reviewSize: Number(e.target.value) })} className="w-full accent-[rgb(var(--c-blue))]" aria-label={t('reviewSize')} />
         </Field>
@@ -127,7 +139,7 @@ export function SettingsScreen() {
 
       <div className="card mb-8 divide-y divide-line overflow-hidden">
         {can && <LinkRow icon={<DeviceMobile size={22} weight="bold" className="text-ink" aria-hidden />} title={t('installApp')} note={t(can === 'ios' ? 'installIos' : 'installHelp')} onClick={can === 'prompt' ? install : undefined} />}
-        <LinkRow icon={<Sparkle size={22} weight="fill" className="text-gold" aria-hidden />} title={t('planRow')} note={t('premiumMore')} onClick={() => navigate('/premium')} />
+        <LinkRow icon={<Sparkle size={22} weight="fill" className="text-gold" aria-hidden />} title={t(paid ? 'planRowPaid' : 'planRow')} note={license ? t('paidUntil', { date: new Date(license.exp).toLocaleDateString(settings.uiLang, { dateStyle: 'long' }) }) : t('premiumMore')} onClick={() => navigate('/premium')} />
         {/* The page size goes into the mail because most reports so far were about layout on one phone. */}
         <LinkRow icon={<ChatCircleText size={22} weight="bold" className="text-blue" aria-hidden />} title={t('sendFeedback')} note={t('feedbackHelp')} href={mailto(t('feedbackSubject'), `${t('feedbackBody')}\n\n\n(${look}, ${window.innerWidth}×${window.innerHeight})`)} />
       </div>

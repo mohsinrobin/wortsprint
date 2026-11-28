@@ -1,0 +1,247 @@
+<title>WortSprint User Checks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+<style>
+  /* Layout: one exercise-book column; a filter row of status counts; groups of checks as ruled lines, like a Vokabelheft page. */
+  :root {
+    --paper: #eeefea; --sheet: #f9f9f6; --line: #d4d9dd; --ink: #23293a; --pencil: #5a6172;
+    --blue: #2a46b0; --blue-soft: #e2e7f5; --pen: #b42838; --pen-soft: #f6e4e5;
+    --ok: #1b7649; --ok-soft: #e0efe6; --gold: #805c0e; --gold-soft: #f5ebcb; --gray-soft: #e6e7e2;
+    --font: Jost, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --hand: Caveat, "Segoe Print", cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12110f; --sheet: #1d1c19; --line: #34322d; --ink: #f0ebe0; --pencil: #a69f92;
+      --blue: #7a98ff; --blue-soft: #212740; --pen: #ff7c74; --pen-soft: #3e201e;
+      --ok: #70d698; --ok-soft: #1a3025; --gold: #ecc262; --gold-soft: #382e16; --gray-soft: #2a2925;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12110f; --sheet: #1d1c19; --line: #34322d; --ink: #f0ebe0; --pencil: #a69f92;
+    --blue: #7a98ff; --blue-soft: #212740; --pen: #ff7c74; --pen-soft: #3e201e;
+    --ok: #70d698; --ok-soft: #1a3025; --gold: #ecc262; --gold-soft: #382e16; --gray-soft: #2a2925;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 860px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--pencil); }
+  h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 10px; text-wrap: balance; }
+  h1 .hand { font-family: var(--hand); color: var(--blue); font-weight: 700; font-size: 1.15em; }
+  .lead { color: var(--pencil); max-width: 64ch; margin: 0 0 22px; }
+  h2 { font-size: 21px; letter-spacing: -.01em; margin: 40px 0 4px; text-wrap: balance; }
+  .sub { color: var(--pencil); font-size: 15px; margin: 0 0 12px; max-width: 64ch; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--line); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+  .filters button { font: 600 14px/1 var(--font); border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 9px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; min-height: 40px; }
+  .filters button[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .filters button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .filters .n { font-variant-numeric: tabular-nums; color: var(--pencil); font-weight: 500; }
+  .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 14px; padding: 13px 16px; border-bottom: 1px solid var(--line); align-items: start; }
+  .row:last-child { border-bottom: 0; }
+  .id { font-family: var(--hand); font-size: 22px; font-weight: 700; color: var(--pencil); line-height: 1.1; }
+  .what { font-weight: 550; min-width: 0; }
+  .saw { grid-column: 2 / 4; color: var(--pencil); font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  .chip { font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; justify-self: end; }
+  .pass { background: var(--ok-soft); color: var(--ok); }
+  .fixed { background: var(--blue-soft); color: var(--blue); }
+  .problem { background: var(--pen-soft); color: var(--pen); }
+  .partly { background: var(--gold-soft); color: var(--gold); }
+  .np { background: var(--gray-soft); color: var(--pencil); }
+  code { font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--gray-soft); padding: 1px 5px; border-radius: 4px; }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .list li:last-child { border-bottom: 0; }
+  .list .t { font-weight: 550; }
+  .list p { margin: 2px 0 0; color: var(--pencil); font-size: 15px; }
+  .note { margin-top: 44px; color: var(--pencil); font-size: 14px; max-width: 64ch; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 38px minmax(0, 1fr); }
+    .row .chip { grid-column: 2; justify-self: start; }
+    .saw { grid-column: 2; }
+  }
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">WortSprint · 28 November 2026 · branch claude/dummy-payment</div>
+  <h1>What a learner can do, <span class="hand">checked</span></h1>
+  <p class="lead">Every check a real learner runs into: learning, Boss and Mutprobe rules, paying, the subscription running out, and phone layout. Agents played the app as learners in a local production build. The lead re-ran each fix before marking it fixed. To pass Bosses and Mutproben reliably, agents looked the answers up in the word lists.</p>
+
+  <div class="filters" role="group" aria-label="Show checks by result">
+    <button type="button" data-filter="all" aria-pressed="true">All <span class="n" data-count="all"></span></button>
+    <button type="button" data-filter="pass" aria-pressed="false">Works <span class="n" data-count="pass"></span></button>
+    <button type="button" data-filter="fixed" aria-pressed="false">Fixed in branch <span class="n" data-count="fixed"></span></button>
+    <button type="button" data-filter="partly" aria-pressed="false">Partly <span class="n" data-count="partly"></span></button>
+    <button type="button" data-filter="np" aria-pressed="false">Not possible here <span class="n" data-count="np"></span></button>
+  </div>
+
+  <section data-group>
+    <h2>Levels and the Boss</h2>
+    <p class="sub">Laptop 1280×800. Profile bought Premium during the run.</p>
+    <div class="sheet">
+      <div class="row" data-status="pass"><span class="id">L1</span><span class="what">Stages inside a level open one after another</span><span class="chip pass">Works</span><span class="saw">At the start only Learn is open; each finished stage opens the next, up to the Boss.</span></div>
+      <div class="row" data-status="pass"><span class="id">L2</span><span class="what">Passing a Boss</span><span class="chip pass">Works</span><span class="saw">"Bestanden! Boss defeated! Next level unlocked." 95% / 94% typing, a "Level 2: Learn" button, a green check on the level tile, XP 1,093 → 1,374.</span></div>
+      <div class="row" data-status="pass"><span class="id">L3</span><span class="what">Failing a Boss</span><span class="chip pass">Works</span><span class="saw">"Nochmal! Boss not defeated yet. You need 85% overall and 80% typing." Level not marked passed, words learned kept, "Play again" retries at once. It gives +0 XP and lowers retention without saying so.</span></div>
+      <div class="row" data-status="pass"><span class="id">L4</span><span class="what">Letting the timer run out in a Boss</span><span class="chip pass">Works</span><span class="saw">"Time is up" with the answer, counted wrong, moves on to the next question by itself.</span></div>
+      <div class="row" data-status="pass"><span class="id">L5</span><span class="what">Reloading in the middle of a Boss</span><span class="chip pass">Works</span><span class="saw">Back to Home as designed; XP and level state unchanged.</span></div>
+      <div class="row" data-status="pass"><span class="id">L6</span><span class="what">Step by step: the Boss before opens the next level</span><span class="chip pass">Works</span><span class="saw">Lock card "Pass the Boss of Level 6" → Boss starts at once. Failed: Level 7 stays locked with its reason. Passed: Level 7 opens with Learn playable.</span></div>
+      <div class="row" data-status="pass"><span class="id">L7</span><span class="what">Switching Open → Step by step after playing Level 10</span><span class="chip pass">Works</span><span class="saw">Level 10 becomes a lock card ("Pass the Boss of Level 9"). Its progress is hidden, not lost: back in Open, the Learn stage is still done.</span></div>
+      <div class="row" data-status="fixed"><span class="id">L8</span><span class="what">Home "Continue" after passing a Boss</span><span class="chip fixed">Fixed</span><span class="saw">Was: after a Boss taken from a lock card, Continue sent the learner back into the level they had just beaten. Now a passed Boss finishes the level; re-checked: Continue shows Level 7.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>Mutprobe</h2>
+    <p class="sub">Laptop 1280×800.</p>
+    <div class="sheet">
+      <div class="row" data-status="pass"><span class="id">M1</span><span class="what">Free learner opens Mutprobe 1–5 in any order</span><span class="chip pass">Works</span><span class="saw">Opened 5, 3, 1. With no known words: "Most people fail below 60%. Still want to try?" and "Try anyway". Mutprobe 6 shows "Part of Premium".</span></div>
+      <div class="row" data-status="pass"><span class="id">M2</span><span class="what">Passing a Mutprobe</span><span class="chip pass">Works</span><span class="saw">"Bestanden! Passed with 19 of 20 right", list shows "1 of 50 passed", share text is correct. The list then says "0% ready" next to the pass.</span></div>
+      <div class="row" data-status="pass"><span class="id">M3</span><span class="what">Failing a Mutprobe (three mistakes)</span><span class="chip pass">Works</span><span class="saw">"Nochmal! Three mistakes. You got to question 4 of 20." "Play again" restarts at once; nothing else gets locked.</span></div>
+      <div class="row" data-status="pass"><span class="id">M4</span><span class="what">Step by step: Mutprobe 5 opens Mutprobe 6</span><span class="chip pass">Works</span><span class="saw">After a fail 6 stays locked; after a pass 6 opens and 7 says "Pass Mutprobe 6 to open this one".</span></div>
+      <div class="row" data-status="pass"><span class="id">M5</span><span class="what">Reloading in the middle of a Mutprobe</span><span class="chip pass">Works</span><span class="saw">Back to Home as designed; the run is dropped.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>Paying and the subscription</h2>
+    <p class="sub">Dummy payment server on this machine; test card 4242 4242 4242 4242.</p>
+    <div class="sheet">
+      <div class="row" data-status="fixed"><span class="id">P1</span><span class="what">Declined card, then the good card, and a fast double tap on Pay</span><span class="chip fixed">Fixed</span><span class="saw">Messages are clear. Was: two taps in one frame paid twice. Now the second tap is ignored; re-checked: the server logged one payment.</span></div>
+      <div class="row" data-status="pass"><span class="id">P2</span><span class="what">Premium after a reload and in a new tab</span><span class="chip pass">Works</span><span class="saw">Settings says "Your plan: Premium" both times.</span></div>
+      <div class="row" data-status="pass"><span class="id">P3</span><span class="what">The subscription runs out</span><span class="chip pass">Works</span><span class="saw">Levels 6+ and Mutprobe 6+ show the Premium notice, Settings says "Your plan: Free", the Premium page offers buying again, "6 learned" is kept. The notice does not say the plan ended.</span></div>
+      <div class="row" data-status="pass"><span class="id">P4</span><span class="what">Buying again after it ran out</span><span class="chip pass">Works</span><span class="saw">"Premium is active"; Level 6 opens with its earlier progress.</span></div>
+      <div class="row" data-status="pass"><span class="id">P5</span><span class="what">"Reset progress" keeps Premium</span><span class="chip pass">Works</span><span class="saw">Learned 6 → 0, plan still Premium after a reload.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>Phone</h2>
+    <p class="sub">Browser phone emulation at 390×844 (iPhone 14 size). The iPhone simulator needs a full Xcode install, which this Mac does not have, so the real keyboard could not be opened.</p>
+    <div class="sheet">
+      <div class="row" data-status="partly"><span class="id">R1</span><span class="what">Screens fit, nothing under the notch or home bar</span><span class="chip partly">Partly</span><span class="saw">Fits. The learn card's "Next" ends 10 px inside the home-bar area. The status bar is kept clear by the app's iOS setting (inferred).</span></div>
+      <div class="row" data-status="np"><span class="id">R2</span><span class="what">Typing answer and Check stay visible with the keyboard open</span><span class="chip np">Not possible here</span><span class="saw">Needs a real keyboard. In round 1, at 375×812 the field ended at 278 and Check at 335, above a keyboard; at 360×640 they could be covered.</span></div>
+      <div class="row" data-status="np"><span class="id">R3</span><span class="what">ä ö ü ß buttons while typing</span><span class="chip np">Not possible here</span><span class="saw">Needs a real keyboard. In round 1 the buttons were 40×44 px and typed correctly.</span></div>
+      <div class="row" data-status="np"><span class="id">R4</span><span class="what">Checkout with the keyboard open</span><span class="chip np">Not possible here</span><span class="saw">Card fields ask for the number keypad and card autofill. Expiry, CVC and Pay (bottom 626 of 844) would sit under the keyboard until scrolled (inferred).</span></div>
+      <div class="row" data-status="pass"><span class="id">R5</span><span class="what">Bottom navigation never covers content</span><span class="chip pass">Works</span><span class="saw">Home and Library end 51–52 px above the nav; the nav pads itself for the home bar.</span></div>
+      <div class="row" data-status="pass"><span class="id">R6</span><span class="what">Dark mode follows the phone's setting</span><span class="chip pass">Works</span><span class="saw">With the system set to dark the app turns dark (emulated).</span></div>
+      <div class="row" data-status="pass"><span class="id">R7</span><span class="what">Install hint in Settings</span><span class="chip pass">Works</span><span class="saw">"In Safari, tap Share, then Add to Home Screen". It shows on every phone, not only iPhone.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>Security: 15 attacks</h2>
+    <p class="sub">Local build, the live site (own test profile, read-only) and the repository. Fixes are in the branch and reach the live site with the next release.</p>
+    <div class="sheet">
+      <div class="row" data-status="pass"><span class="id">S1</span><span class="what">Running a script through a link</span><span class="chip pass">Safe</span><span class="saw">Script payloads in every route, <code>?profile=</code> and <code>?look=</code>, raw and encoded: nothing ran, nothing was injected.</span></div>
+      <div class="row" data-status="pass"><span class="id">S2</span><span class="what">Running a script or crashing through search and typed answers</span><span class="chip pass">Safe</span><span class="saw">HTML, regex characters, 10,000 characters, emoji and right-to-left text: no crash, shown as plain text.</span></div>
+      <div class="row" data-status="pass"><span class="id">S3</span><span class="what">Breaking the app with odd ids (<code>__proto__</code>, <code>-1</code>, <code>1e9</code>)</span><span class="chip pass">Safe</span><span class="saw">"Collection not found" or a lock card; no polluted objects afterwards.</span></div>
+      <div class="row" data-status="fixed"><span class="id">S4</span><span class="what">Damaged saved data locking a device out</span><span class="chip fixed">Fixed</span><span class="saw">Was: one bad record crashed Home on every start; a huge Joker count froze the app. Now bad records are dropped and Jokers are capped. Re-checked: the app opens and shows Joker ×2.</span></div>
+      <div class="row" data-status="partly"><span class="id">S5</span><span class="what">A hand-made "resume" record in the browser tab</span><span class="chip partly">Partly</span><span class="saw">No script or redirect possible. A wrong shape opens the error screen until the tab is closed.</span></div>
+      <div class="row" data-status="pass"><span class="id">S6</span><span class="what">Premium without paying</span><span class="chip pass">Safe</span><span class="saw">Fake flags, self-signed and edited licences, and switching a free learner's level order to "Open": still free.</span></div>
+      <div class="row" data-status="pass"><span class="id">S7</span><span class="what">What the offline cache keeps</span><span class="chip pass">Safe</span><span class="saw">Only the app's own files; never the word lists, the payment server or a payment.</span></div>
+      <div class="row" data-status="fixed"><span class="id">S8</span><span class="what">Breaking the payment server</span><span class="chip fixed">Fixed</span><span class="saw">42 malformed bodies, 100 KB bodies, 200 quick requests, other origins: all refused or answered. Added: time limits for half-sent requests and an exact content-type check.</span></div>
+      <div class="row" data-status="pass"><span class="id">S9</span><span class="what">Buying or unlocking on the live site</span><span class="chip pass">Safe</span><span class="saw">The live site has no payment code; a planted licence is ignored.</span></div>
+      <div class="row" data-status="pass"><span class="id">S10</span><span class="what">The live site contacting other companies</span><span class="chip pass">Safe</span><span class="saw">Every request goes to mohsinrobin.github.io only, as the Privacy page promises.</span></div>
+      <div class="row" data-status="fixed"><span class="id">S11</span><span class="what">Blocking foreign scripts and hosts (Content-Security-Policy)</span><span class="chip fixed">Fixed</span><span class="saw">There was none. Now the page allows only its own files: a test request to another site and an injected script were both blocked, while every screen, fonts, offline mode and the local payment kept working.</span></div>
+      <div class="row" data-status="partly"><span class="id">S11b</span><span class="what">Another site showing the app inside a frame</span><span class="chip partly">Partly</span><span class="saw">Possible: GitHub Pages cannot send the header that forbids it. Low risk while there are no accounts. HTTPS with HSTS is on.</span></div>
+      <div class="row" data-status="partly"><span class="id">S12</span><span class="what">Secrets and personal data in the code and history</span><span class="chip partly">Partly</span><span class="saw">No keys, tokens or passwords anywhere. The v2 merge commit shows the owner's private Gmail as author, and the repository is public.</span></div>
+      <div class="row" data-status="pass"><span class="id">S13</span><span class="what">Known holes in the packages the app uses</span><span class="chip pass">Safe</span><span class="saw"><code>npm audit</code>: 0 vulnerabilities, in the app and in the build tools.</span></div>
+      <div class="row" data-status="fixed"><span class="id">S14</span><span class="what">The deploy pipeline</span><span class="chip fixed">Fixed</span><span class="saw">Strangers' pull requests cannot run it. Now only the deploy step may publish; the build step, which runs npm packages, can only read.</span></div>
+      <div class="row" data-status="pass"><span class="id">S15</span><span class="what">Risky code patterns</span><span class="chip pass">Safe</span><span class="saw">No raw HTML, <code>eval</code> or input-built patterns; the one outside link opens without passing the page along.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>Level order after paying</h2>
+    <p class="sub">The owner's decision 0023. Phone 375×812 and laptop 1440×900.</p>
+    <div class="sheet">
+      <div class="row" data-status="pass"><span class="id">O1</span><span class="what">After paying, choose Open or Step by step</span><span class="chip pass">Works</span><span class="saw">Two choices on the success screen, Open preselected; fits the phone.</span></div>
+      <div class="row" data-status="pass"><span class="id">O2</span><span class="what">Open: every Premium level and Mutprobe</span><span class="chip pass">Works</span><span class="saw">Levels 6 and 13, Mutprobe 6 and 31 open; no locks in the Library.</span></div>
+      <div class="row" data-status="pass"><span class="id">O3</span><span class="what">Change the order later in Settings</span><span class="chip pass">Works</span><span class="saw">Row only for paid learners; the choice is remembered after a reload.</span></div>
+      <div class="row" data-status="fixed"><span class="id">O4</span><span class="what">Tapping a locked level or Mutprobe in a list</span><span class="chip fixed">Fixed</span><span class="saw">Was: locked tiles did nothing, so the "take the Boss" card was unreachable. Now they open it; re-checked on Level 8 and Mutprobe 8.</span></div>
+    </div>
+  </section>
+
+  <section data-group>
+    <h2>First journey: new learner to paying learner</h2>
+    <p class="sub">Round 1 on laptop, tablet and phone, two looks, light and dark.</p>
+    <div class="sheet">
+      <div class="row" data-status="pass"><span class="id">J1</span><span class="what">Welcome screen picks the list and daily goal</span><span class="chip pass">Works</span><span class="saw">"I get by in conversations" starts at B1 with a 400 XP goal.</span></div>
+      <div class="row" data-status="pass"><span class="id">J2</span><span class="what">Goal ring, week and streak update after learning</span><span class="chip pass">Works</span><span class="saw">"Goal reached", today ticked, "Day 1 of your streak".</span></div>
+      <div class="row" data-status="partly"><span class="id">J3</span><span class="what">Tagesquiz</span><span class="chip partly">Partly</span><span class="saw">Plays and scores; very fast answers show "Avg. response −0.0s".</span></div>
+      <div class="row" data-status="pass"><span class="id">J4</span><span class="what">Search every list at once</span><span class="chip pass">Works</span><span class="saw">"Bahnhof" finds A1 Level 16 and B1 Level 59.</span></div>
+      <div class="row" data-status="pass"><span class="id">J5</span><span class="what">Continue a session after a reload</span><span class="chip pass">Works</span><span class="saw">Back on the same question with a fresh timer.</span></div>
+      <div class="row" data-status="fixed"><span class="id">J6</span><span class="what">The Premium wall offers a way to buy</span><span class="chip fixed">Fixed</span><span class="saw">Was "not on sale yet" with no button; now "Get Premium" opens the checkout.</span></div>
+      <div class="row" data-status="partly"><span class="id">J7</span><span class="what">Typing the answer exactly as the app shows it</span><span class="chip partly">Partly</span><span class="saw">"die Disco, Disko(thek)" is shown but rejected when typed; "die Disco" is accepted. Seen twice.</span></div>
+      <div class="row" data-status="pass"><span class="id">J8</span><span class="what">Both looks, light and dark, no sideways scrolling</span><span class="chip pass">Works</span><span class="saw">132 pages measured across 3 sizes, 2 looks, 2 modes: none scroll sideways.</span></div>
+      <div class="row" data-status="pass"><span class="id">J9</span><span class="what">Getting Premium without paying</span><span class="chip pass">Works</span><span class="saw">Blocked: fake flags, a self-made licence, edited licences, price fields, other websites. Still possible without a backend: reading the word lists, rewriting the app's code, copying a licence.</span></div>
+    </div>
+  </section>
+
+  <h2>User experience: what is missing</h2>
+  <p class="sub"><strong>Update:</strong> the five high gaps were fixed on 28 November (decision 0024) and re-checked by an agent and the lead: prices and terms are shown, beginners start without a timer, weak rounds point to practice with English grade meanings, the Tagesquiz starts with A1 words and a "Best next" Mutprobe is suggested, and Home uses one weak count. Three personas: a complete beginner on a phone, a one-month B1 learner on a laptop using mouse and keyboard only, and a review of every interface text. Identified only; nothing was changed.</p>
+  <div class="sheet">
+    <ul class="list">
+      <li><span class="chip fixed">fixed</span><div><div class="t">No price before the checkout, and no terms after it</div><p>The Premium page and the Level 6 wall show no price, renewal, end or cancel terms. After paying, the page only shows an end date: no plan name, no "renews", no way to cancel.</p></div></li>
+      <li><span class="chip fixed">fixed</span><div><div class="t">A beginner is tested within seconds, against the clock</div><p>After 5 cards come 8-second questions. Timers can be lowered or raised (2–60 s) but never switched off, and nothing on the quiz screen says where to change them.</p></div></li>
+      <li><span class="chip fixed">fixed</span><div><div class="t">Mixed signals after a bad session</div><p>26% accuracy showed "6 ungenügend" next to "Goal reached" and "Next stage". Grades are never explained, and the learner is not told what to do to improve.</p></div></li>
+      <li><span class="chip fixed">fixed</span><div><div class="t">Tagesquiz and Mutprobe don't match the learner's level</div><p>On day one the Tagesquiz asked "sich erkundigen". A one-month learner sees every Mutprobe at 0–30% ready and no "recommended for you".</p></div></li>
+      <li><span class="chip fixed">fixed</span><div><div class="t">Home numbers disagree</div><p>"27 due" beside rows of "25" (the session size), "13 weak words" beside a badge of 18, and "Due for review 23" in the report card. The learner cannot tell what is left today.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">German and insider words without explanation</div><p>Klasse, Abfahrt, Gleis, Bestanden!, Nochmal!, the school grades, Wort des Tages, XP, Combo, "Extra" vocabulary.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">No "how it works"</div><p>Nothing explains levels versus stages, why the article matters (der, die, das are the noun's gender), or separable verbs. Help exists only as "Send feedback" by mail.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">Sound is off by default</div><p>A beginner never hears a word unless they find the small speaker icon or the setting.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">Result screens don't say what improved</div><p>"Needs more practice" lists words marked Strong; nothing says when words come back; a failed weak-words run only offers the same set again.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">Progress is hidden</div><p>"Your progress" is collapsed on Home; the Library shows words learned but not levels passed or what is left.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">Keyboard users race the timer</div><p>The timer runs while they tab to an answer; the a/b/c/d shortcut keys are never mentioned; the main action is 6 tab stops away with no skip link.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">Level 1 has abstract words with no context</div><p>"sich", "sollen", "sich fragen" appear with no example sentence before the Situations stage.</p></div></li>
+      <li><span class="chip partly">medium</span><div><div class="t">After paying, Home doesn't point to what just opened</div><p>"Continue learning" goes to the old level; the new levels and Mutproben are not mentioned.</p></div></li>
+      <li><span class="chip np">low</span><div><div class="t">Smaller points</div><p>Animations ignore the phone's "reduce motion" setting (only confetti respects it). Names vary for the same thing (Review, Repeat, Practice). The tagline's stages differ from the real ones. Error messages lack a next step ("try another card"). The finished Tagesquiz says "one try" but offers "Play again". Some answers are cut off with "…".</p></div></li>
+    </ul>
+  </div>
+  <p class="sub" style="margin-top:10px">Checked and dismissed: welcome radio buttons are labelled correctly (each is linked to its text); the Android install hint was an emulator artefact (a real Android browser offers its own install button); "not on sale" and "Get Premium" never appear in the same build.</p>
+
+  <h2>Still open</h2>
+  <p class="sub">Found, not fixed. The owner asked for a report on these.</p>
+  <div class="sheet">
+    <ul class="list">
+      <li><span class="chip problem">owner</span><div><div class="t">Private email in the public history</div><p>Turn on "Keep my email addresses private" in GitHub's email settings before the next merge.</p></div></li>
+      <li><span class="chip problem">major</span><div><div class="t">A shown answer is rejected when typed exactly</div><p>"die Disco, Disko(thek)" and "der Zentimeter, cm". WEAKNESSES.md item 31.</p></div></li>
+      <li><span class="chip partly">minor</span><div><div class="t">Checkout fields under the phone keyboard</div><p>Expiry, CVC and Pay need a scroll on a phone (inferred).</p></div></li>
+      <li><span class="chip partly">minor</span><div><div class="t">When a subscription ends, nothing says so</div><p>The learner sees the generic Premium notice.</p></div></li>
+      <li><span class="chip partly">minor</span><div><div class="t">Passed levels are hardly marked; a failed Boss doesn't explain +0 XP</div><p>Only a small check on the level tile.</p></div></li>
+      <li><span class="chip partly">minor</span><div><div class="t">Small tap targets and the learn card near the home bar</div><p>Back, theme and pronounce buttons 32–36 px; "Next" 10 px into the home-bar area.</p></div></li>
+      <li><span class="chip np">polish</span><div><div class="t">"0% ready" next to a passed Mutprobe, "−0.0s", welcome lost on a very fast reload, typo "appitite"</div><p>WEAKNESSES.md item 32.</p></div></li>
+    </ul>
+  </div>
+
+  <h2>Not checked, and why</h2>
+  <div class="sheet">
+    <ul class="list">
+      <li><span class="chip np">needs Xcode</span><div><div class="t">A real iPhone screen and keyboard</div><p>The iPhone simulator needs a full Xcode install on this Mac.</p></div></li>
+      <li><span class="chip np">needs days</span><div><div class="t">Streak and Jokers across real days</div><p>Needs the clock to move forward by days.</p></div></li>
+      <li><span class="chip np">needs a phone</span><div><div class="t">Install to the home screen and start offline</div><p>The emulation shares this Mac's network.</p></div></li>
+      <li><span class="chip np">left out</span><div><div class="t">The phone's share sheet, a Mutprobe timer running out, Hard timers</div><p>Share was captured, not shown; answers were always given in time.</p></div></li>
+    </ul>
+  </div>
+
+  <p class="note">Status words: "Works" was seen working; "Fixed" was broken, fixed in this branch and seen working again; "Partly" works with a flaw; "Not possible here" needs a real device.</p>
+</div>
+
+<script>
+  (() => {
+    const rows = [...document.querySelectorAll('.row[data-status]')];
+    const count = (s) => (s === 'all' ? rows.length : rows.filter((r) => r.dataset.status === s).length);
+    document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = count(el.dataset.count); });
+    const buttons = [...document.querySelectorAll('[data-filter]')];
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.filter;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      rows.forEach((r) => { r.hidden = f !== 'all' && r.dataset.status !== f; });
+      document.querySelectorAll('section[data-group]').forEach((s) => { s.hidden = ![...s.querySelectorAll('.row')].some((r) => !r.hidden); });
+    }));
+  })();
+</script>
