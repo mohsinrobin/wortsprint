@@ -106,6 +106,14 @@ export interface Settings {
   selectedLevels: string[];
   showSituationHint: boolean;
   speedInput: 'choice' | 'typing';
+  /** XP the learner wants to earn each day. */
+  dailyGoal: number;
+  /** The welcome screen was completed. Learners who already played never see it. */
+  onboarded: boolean;
+  /** List whose Level 1 Home offers before anything was played. */
+  startList: string;
+  /** Say each German word aloud when it appears. */
+  speakWords: boolean;
 }
 
 export interface Profile {
@@ -118,6 +126,14 @@ export interface Profile {
   totalCorrect: number;
   totalMs: number;
   recent: RecentSession[];
+  /** XP earned per local day (YYYY-MM-DD). Empty for days before the daily goal existed. */
+  days: Record<string, number>;
+  /** Jokers in hand. Each covers one missed day, so the streak survives. */
+  jokers: number;
+  /** Days a Joker covered. They keep a streak alive but do not count towards it. */
+  frozenDays: string[];
+  /** The latest scored Tagesquiz: its day and one mark per question ("1" right, "0" wrong). */
+  quiz?: { day: string; marks: string };
 }
 
 export interface RecentSession {

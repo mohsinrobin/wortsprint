@@ -1,6 +1,6 @@
 # 0014: All tuning values live in one commented config file
 
-- Status: Decided, not built
+- Status: Started. `src/engine/tuning.ts` exists since 17 November 2026 and holds the new values of 0017 and 0018. The older values in the table below have not been moved.
 - Date: 14 November 2026
 - Source: owner's answer
 

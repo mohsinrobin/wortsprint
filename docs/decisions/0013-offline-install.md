@@ -1,6 +1,6 @@
 # 0013: The app works fully offline and installs on Android and iPhone
 
-- Status: Decided, not built
+- Status: Built on branch `claude/saas-web-app-development-fe193e` (commit `0ea75cf`), waiting for the owner's review. Not tested on a phone.
 - Date: 14 November 2026
 - Source: owner's answer
 
@@ -38,3 +38,22 @@ and an update flow.
   download fails (WEAKNESSES.md item 3).
 - Build 0012 first. Shipping a cache on top of a merge that ignores content fixes would add
   a second place where old content can stick.
+
+## How it was built (17 November 2026)
+
+- `public/manifest.webmanifest` with icons at 192 and 512 px (also used as maskable) and an
+  `apple-touch-icon`. `start_url` and `scope` are relative, so they work under `/wortsprint/`.
+- `src/sw.js` is the service worker. A build step in `vite.config.ts` copies it to
+  `dist/sw.js` and fills in the files of that build: the page, scripts, styles and the Latin
+  fonts, about 1 MB. No package was added.
+- The page is fetched from the network first and from the cache when offline or after 3 s.
+  Build files are served from the cache first.
+- **0012 was not built first.** The reason for that order was a second place where old
+  content could stick. The worker avoids it another way: requests for `collections/` never
+  touch its cache. Lists stay in IndexedDB as before, and the index is always fetched from
+  the network. Content updates therefore behave exactly as they did (WEAKNESSES.md item 1).
+- A new worker waits until every tab is closed, so an update arrives on the next start.
+- Settings shows "Install the app" when the browser offers an install prompt, and the two
+  taps for Safari on iPhone.
+- The worker is registered in production builds only. Try it with `npm run build` and
+  `npm run preview`.

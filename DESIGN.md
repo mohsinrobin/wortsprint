@@ -66,9 +66,30 @@ Correcting a typed answer: the learner's ink gets a red line struck through it, 
 
 ## Home screen
 
+- On phones Home opens with the day card: a ring for today's XP against the daily goal, the
+  week from Mo to So as boxes that get a blue tick, and one sentence about the streak and
+  Jokers. On wide screens (`lg`) it moves to a side column with the Tagesquiz and the word
+  of the day under it. The same card closes every session.
 - The hero shows the next thing to do: the level, "Stage n of 6" and one button that names the stage.
+  It stays the only primary button on Home; the Tagesquiz buttons are ghost buttons.
 - "Today" lists only what can be played right now (Daily Review, Weak Words, Custom Practice). When nothing is playable it shows one short line that says when the next review is.
+- Daily Review and Custom Practice show the number of questions the session will ask.
 - Statistics sit in a folded "Your progress" section, so the first screen stays about what to do next. The memory map leads with words learned this week, the current level and the next review.
+  It also holds a 15-week practice calendar (light blue practised, blue goal reached, gold
+  Joker) and a bar chart of reviews over the next 7 days.
+
+## Welcome, Tagesquiz, Premium
+
+- **Welcome screen**: one page, headline "German words that stay.", two choices drawn as
+  tappable cards (start list with the level in handwriting, daily goal), one primary button.
+- **Tagesquiz**: the title in handwriting; the result is a row of small boxes with a green
+  tick or red cross, the same pen marks as everywhere else. The shared text uses coloured
+  squares, the one place with emoji, because it leaves the app.
+- **Joker**: Phosphor `Cards` icon in gold.
+- **Premium page**: two cards, Free and Premium; Premium has a gold border and sparkle.
+  No price until one is set.
+- **App icon**: a white W on Königsblau with a yellow highlighter stroke under it
+  (`public/icons/icon.svg`). Rendered to PNG with `sips`.
 
 ## Game screens on a phone
 

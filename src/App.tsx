@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { BookOpenText, Flame, GearSix, House, Moon, Sun } from '@phosphor-icons/react';
 import { setThemePref, useTheme } from './lib/theme';
@@ -13,19 +13,29 @@ import { LevelView } from './screens/LevelView';
 import { MutprobeDetail, MutprobeList } from './screens/Mutprobe';
 import { SettingsScreen } from './screens/Settings';
 import { PrivacyPage } from './screens/Legal';
+import { Welcome } from './screens/Welcome';
+import { PremiumPage } from './screens/Premium';
 import { Play } from './play/Play';
-import { currentStreak, levelFromXp } from './engine/stats';
+import { levelFromXp, streakOf } from './engine/stats';
 
 export default function App() {
   const ready = useStore((s) => s.ready);
   const init = useStore((s) => s.init);
   const uiLang = useStore((s) => s.settings.uiLang);
+  // New learners get the welcome screen once; anyone who already played skips it.
+  const isNew = useStore((s) => !s.settings.onboarded && s.profile.sessions === 0);
   const route = useRoute();
   const t = useT();
 
-  useEffect(() => {
-    init().catch((e) => console.error(e));
+  const [failed, setFailed] = useState(false);
+  const start = useCallback(() => {
+    setFailed(false);
+    init().catch((e) => {
+      console.error(e);
+      setFailed(true);
+    });
   }, [init]);
+  useEffect(start, [start]);
 
   useEffect(() => {
     document.documentElement.lang = uiLang;
@@ -33,16 +43,27 @@ export default function App() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center">
+      <div className="grid min-h-dvh place-items-center px-4">
         <div className="text-center">
           <Logo />
-          <div className="muted mt-4 text-sm">{t('loading')}</div>
+          {failed ? (
+            <>
+              <p className="mx-auto mt-4 max-w-xs text-[15px] text-pencil">{t('loadFailed')}</p>
+              <button className="btn-primary mt-4 px-6" onClick={start}>
+                {t('retry')}
+              </button>
+            </>
+          ) : (
+            <div className="muted mt-4 text-sm">{t('loading')}</div>
+          )}
         </div>
       </div>
     );
   }
 
   const [section, id, sub, levelIdx] = route;
+
+  if (isNew && section !== 'privacy') return <Welcome logo={<Logo />} />;
 
   if (section === 'play') {
     return (
@@ -60,6 +81,7 @@ export default function App() {
   if (section === 'library') screen = <Library />;
   else if (section === 'settings') screen = <SettingsScreen />;
   else if (section === 'privacy') screen = <PrivacyPage />;
+  else if (section === 'premium') screen = <PremiumPage />;
   else if (section === 'mutprobe' && id !== undefined) screen = <MutprobeDetail index={Number(id)} />;
   else if (section === 'mutprobe') screen = <MutprobeList />;
   else if (section === 'c' && id && sub === 'l' && levelIdx !== undefined) screen = <LevelView collectionId={id} index={Number(levelIdx)} />;
@@ -95,7 +117,7 @@ function Logo() {
 /** The nav tab a route belongs to: sub-pages light up their parent tab. */
 function navKey(section: string) {
   if (section === 'c' || section === 'mutprobe') return 'library';
-  if (section === 'privacy') return 'settings';
+  if (section === 'privacy' || section === 'premium') return 'settings';
   return section;
 }
 
@@ -108,7 +130,7 @@ const NAV = [
 function TopBar({ active }: { active: string }) {
   const t = useT();
   const profile = useStore((s) => s.profile);
-  const streak = currentStreak(profile.practiceDays, Date.now());
+  const streak = streakOf(profile, Date.now());
   const lvl = levelFromXp(profile.xp);
   const current = navKey(active);
   return (

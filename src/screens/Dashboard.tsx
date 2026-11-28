@@ -11,7 +11,10 @@ import { BadgeIcon } from '../components/icons';
 import { Ring } from '../components/marks';
 import { buildLevels, STAGES } from '../engine/levels';
 import { memoryState } from '../engine/srs';
-import { currentStreak, levelFromXp, overview, selectReview, selectWeak } from '../engine/stats';
+import { levelFromXp, overview, selectReview, selectWeak, streakOf } from '../engine/stats';
+import { DayCard } from '../components/DayCard';
+import { Activity } from '../components/Activity';
+import { QuizCard, WordOfDay } from '../components/Daily';
 import { continueTarget, ladderPlay, stagePlay } from '../play/configs';
 import type { MemoryState, Word } from '../types';
 
@@ -46,7 +49,7 @@ export function Dashboard() {
   const ov = useMemo(() => overview(all, progress, now), [all, progress, now]);
   const byCollection = useMemo(() => collections.map((c) => ({ c, name: c.name, levels: buildLevels(c.id, words[c.id] ?? []) })), [collections, words]);
   const totalLevels = byCollection.reduce((n, x) => n + x.levels.length, 0);
-  const target = continueTarget(byCollection, levels, paid);
+  const target = continueTarget(byCollection, levels, paid, settings.startList);
   const review = useMemo(() => selectReview(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);
   const dueOnly = review.filter((w) => progress[w.id]?.due && progress[w.id].due <= now).length;
   const weak = useMemo(() => selectWeak(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);
@@ -60,7 +63,7 @@ export function Dashboard() {
     }
     return out;
   }, [byCollection, levels, settings.practiceScope, settings.selectedLevels]);
-  const streak = currentStreak(profile.practiceDays, now);
+  const streak = streakOf(profile, now);
   const lvl = levelFromXp(profile.xp);
 
   const play = (c: Parameters<typeof startPlay>[0]) => {
@@ -79,7 +82,12 @@ export function Dashboard() {
   const levelLearned = levelWords.filter((w) => memoryState(progress[w.id]) !== 'new').length;
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start">
+      {/* Phones: the day first, then what to do next. Wide screens: the day sits in a side column. */}
+      <aside className="lg:col-start-2 lg:row-start-1">
+        <DayCard />
+      </aside>
+      <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
       {target ? (
         <Hero
           target={target}
@@ -108,14 +116,15 @@ export function Dashboard() {
                 icon={<CalendarCheck size={22} weight="bold" />}
                 title={t('dailyReview')}
                 desc={t('dailyReviewDesc')}
-                count={ov.due}
+                count={review.length}
                 tone="text-blue"
-                note={dueOnly < review.length ? `+${review.length - dueOnly} ${t('weakWords').toLowerCase()}` : undefined}
+                // The number is this session's size; more due words wait for the next one.
+                note={ov.due > review.length ? t('dueTotal', { n: ov.due }) : dueOnly < review.length ? `${review.length - dueOnly} ${t('weakWords').toLowerCase()}` : undefined}
                 onClick={() => play(ladderPlay(t('dailyReview'), review))}
               />
             )}
             {weak.length > 0 && <ModeRow icon={<Crosshair size={22} weight="bold" />} title={t('weakTraining')} desc={t('weakTrainingDesc')} count={weak.length} tone="text-pen" onClick={() => play(ladderPlay(t('weakTraining'), weak))} />}
-            {learnedWords.length > 0 && <ModeRow icon={<Stack size={22} weight="bold" />} title={t('customPractice')} desc={t('customPracticeDesc')} count={learnedWords.length} tone="text-ink" onClick={() => play(ladderPlay(t('customPractice'), customWords()))} />}
+            {learnedWords.length > 0 && <ModeRow icon={<Stack size={22} weight="bold" />} title={t('customPractice')} desc={t('customPracticeDesc')} count={Math.min(learnedWords.length, settings.reviewSize)} tone="text-ink" onClick={() => play(ladderPlay(t('customPractice'), customWords()))} />}
           </ul>
         ) : (
           <div className="card flex items-center gap-4 px-5 py-4">
@@ -128,8 +137,16 @@ export function Dashboard() {
         )}
       </section>
 
+      </div>
+
+      {/* New every day. Below the main column on phones, under the day card on wide screens. */}
+      <aside className="space-y-4 lg:col-start-2 lg:row-start-2">
+        <QuizCard />
+        <WordOfDay />
+      </aside>
+
       {/* Statistics, folded away so the first screen stays about what to do next. */}
-      <details className="card group overflow-hidden">
+      <details className="card group overflow-hidden lg:col-span-2">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block text-lg font-semibold">{t('yourProgress')}</span>
@@ -198,6 +215,7 @@ export function Dashboard() {
             </section>
           </div>
 
+          <div className="space-y-6">
           {/* Report card */}
           <section>
             <h3 className="mb-1 font-semibold">{t('reportCard')}</h3>
@@ -228,6 +246,8 @@ export function Dashboard() {
             </dl>
             <ProgressBar value={lvl.into / lvl.need} className="mb-1 mt-2" />
           </section>
+          <Activity />
+          </div>
         </div>
       </details>
     </div>

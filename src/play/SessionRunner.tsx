@@ -19,6 +19,7 @@ import { nextKindFor, speedOf } from '../engine/srs';
 import { xpFor } from '../engine/stats';
 import { answerCurrent, createSession, currentItem, isFinished, sessionProgress, type AnswerRecord, type SessionMode } from '../engine/session';
 import { speak } from './speak';
+import type { RunnerSave } from './resume';
 
 export interface RunnerResult {
   history: AnswerRecord[];
@@ -31,6 +32,10 @@ interface Props {
   mode: SessionMode;
   wordIds: string[];
   extra?: string[];
+  /** A run to pick up after a reload, in place of a fresh one. */
+  resume?: RunnerSave;
+  /** Called after every answer with what is needed to pick the run up again. */
+  onSave?: (r: RunnerSave) => void;
   onDone: (r: RunnerResult) => void;
   onQuit: () => void;
 }
@@ -56,7 +61,7 @@ const KIND_LABEL: Record<QuestionKind, string> = {
 /** End a label with a full stop so a screen reader pauses after it. */
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
-export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
+export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, onQuit }: Props) {
   const t = useT();
   const settings = useStore((s) => s.settings);
   const wordsByCollection = useStore((s) => s.words);
@@ -64,6 +69,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const wordById = useStore((s) => s.wordById);
 
   const [session, setSession] = useState(() => {
+    if (resume) return resume.session;
     const progress = useStore.getState().progress;
     return createSession({
       mode,
@@ -78,7 +84,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const [input, setInput] = useState('');
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState(false);
-  const [xp, setXp] = useState(0);
+  const [xp, setXp] = useState(resume?.xp ?? 0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -90,8 +96,9 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   const word = item ? wordById(item.wordId) : undefined;
   const isChallenge = mode.type === 'challenge';
   const isBoss = mode.type === 'boss';
+  const isQuiz = mode.type === 'quiz';
   const exam = isBoss || isChallenge;
-  const timed = mode.type === 'speed' || exam;
+  const timed = mode.type === 'speed' || exam || isQuiz;
   const canPause = !timed;
   // Mutprobe always runs on the Hard timers, whatever the settings say.
   const limitMs = !item ? 0 : isChallenge ? DIFFICULTY_TIMERS.hard[item.kind] * 1000 : timeLimitMs(settings, item.kind, isBoss);
@@ -128,6 +135,11 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
   useEffect(() => {
     if (item && !word) setSession((s) => ({ ...s, queue: s.queue.slice(1) }));
   }, [item, word]);
+
+  useEffect(() => {
+    if (!isFinished(session)) onSave?.({ session, xp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
 
   useEffect(() => {
     if (isFinished(session)) onDone({ history: session.history, xp, score, maxCombo });
@@ -176,6 +188,14 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
     if (question?.typed) requestAnimationFrame(() => inputRef.current?.focus());
   }, [question]);
 
+  // Optional: say the German word once it is on screen, which is the question
+  // itself for "meaning" and the feedback for every other format.
+  const shown = !!word && (item?.kind === 'meaning' ? !feedback : !!feedback);
+  useEffect(() => {
+    if (settings.speakWords && shown && word) speak(word.de);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, session.step, settings.speakWords]);
+
   const submit = useCallback(
     (choice?: number, timeout = false) => {
       if (!question || !word || feedback || paused) return;
@@ -210,9 +230,9 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
       fb.xp = xpFor(question.kind, fb.ok, fast, Math.min(mult, 2));
       setXp((x) => x + fb.xp);
 
-      // Another fitting word says nothing about this one; Mutprobe only
-      // updates words the learner has met before.
-      const recordable = isChallenge ? !!useStore.getState().progress[word.id]?.encounters : true;
+      // Another fitting word says nothing about this one; Mutprobe and the
+      // Tagesquiz only update words the learner has met before.
+      const recordable = isChallenge || isQuiz ? !!useStore.getState().progress[word.id]?.encounters : true;
       if (!fb.ok && isChallenge) setLives((l) => Math.max(0, l - 1));
       if (fb.verdict !== 'synonym' && recordable) {
         recordAnswer(word.id, {
@@ -227,7 +247,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
       sfx(fb.ok ? 'correct' : 'wrong', settings.sound);
       setFeedback(fb);
     },
-    [question, word, feedback, paused, limitMs, input, settings, allWords, mode.type, combo, recordAnswer, hint, isChallenge],
+    [question, word, feedback, paused, limitMs, input, settings, allWords, mode.type, combo, recordAnswer, hint, isChallenge, isQuiz],
   );
 
   const advance = useCallback(() => {
@@ -290,7 +310,7 @@ export function SessionRunner({ mode, wordIds, extra, onDone, onQuit }: Props) {
         </button>
         <div className="flex-1">
           <div className="mb-1.5 flex items-baseline justify-between text-sm font-semibold">
-            <span className={exam ? 'text-pen' : 'text-ink'}>{isChallenge ? 'Mutprobe' : isBoss ? t('stage_boss') : t(KIND_LABEL[item.kind] as never)}</span>
+            <span className={exam ? 'text-pen' : 'text-ink'}>{isChallenge ? 'Mutprobe' : isQuiz ? 'Tagesquiz' : isBoss ? t('stage_boss') : t(KIND_LABEL[item.kind] as never)}</span>
             <span className="text-pencil">
               {prog.done}/{prog.total}
             </span>

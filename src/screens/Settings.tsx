@@ -1,4 +1,4 @@
-import { CaretDown } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, ChatCircleText, DeviceMobile, Sparkle } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { QuestionKind, Settings } from '../types';
 import { useStore, DIFFICULTY_TIMERS } from '../store/useStore';
@@ -7,6 +7,9 @@ import { PageHeader, Segmented, Toggle } from '../components/ui';
 import { setThemePref, useTheme, type ThemePref } from '../lib/theme';
 import { LOOKS, LOOK_NAME, setLook, useLook, type Look } from '../lib/look';
 import { navigate } from '../lib/router';
+import { DAILY_GOALS } from '../engine/tuning';
+import { mailto } from '../lib/legal';
+import { useInstall } from '../lib/install';
 
 const KINDS: QuestionKind[] = ['meaning', 'reverse', 'typing', 'situation', 'speed'];
 
@@ -17,6 +20,7 @@ export function SettingsScreen() {
   const resetProgress = useStore((s) => s.resetProgress);
   const { pref } = useTheme();
   const look = useLook();
+  const { can, install } = useInstall();
 
   const setTimer = (k: QuestionKind, v: number) => update({ timers: { ...settings.timers, [k]: Math.max(2, Math.min(60, v || DIFFICULTY_TIMERS[settings.difficulty][k])) } });
 
@@ -47,6 +51,9 @@ export function SettingsScreen() {
       </Section>
 
       <Section title={t('practiceSection')}>
+        <Field label={`${t('dailyGoal')}: ${settings.dailyGoal} XP`} help={t('goalHelp')}>
+          <Segmented<string> value={String(settings.dailyGoal)} onChange={(v) => update({ dailyGoal: Number(v) })} options={DAILY_GOALS.map((g) => ({ value: String(g), label: t(`goal_${g}`) }))} />
+        </Field>
         <Field label={t('difficulty')} help={t('diffHelp')}>
           <Segmented<Settings['difficulty']>
             value={settings.difficulty}
@@ -60,6 +67,9 @@ export function SettingsScreen() {
         <div className="divide-y divide-line">
           <div className="pb-3">
             <Toggle label={t('sound')} checked={settings.sound} onChange={(v) => update({ sound: v })} />
+          </div>
+          <div className="py-3">
+            <Toggle label={t('speakWords')} checked={settings.speakWords} onChange={(v) => update({ speakWords: v })} />
           </div>
           <div className="pt-3">
             <Toggle label={t('situationHint')} checked={settings.showSituationHint} onChange={(v) => update({ showSituationHint: v })} />
@@ -115,6 +125,13 @@ export function SettingsScreen() {
         </div>
       </Section>
 
+      <div className="card mb-8 divide-y divide-line overflow-hidden">
+        {can && <LinkRow icon={<DeviceMobile size={22} weight="bold" className="text-ink" aria-hidden />} title={t('installApp')} note={t(can === 'ios' ? 'installIos' : 'installHelp')} onClick={can === 'prompt' ? install : undefined} />}
+        <LinkRow icon={<Sparkle size={22} weight="fill" className="text-gold" aria-hidden />} title={t('planRow')} note={t('premiumMore')} onClick={() => navigate('/premium')} />
+        {/* The page size goes into the mail because most reports so far were about layout on one phone. */}
+        <LinkRow icon={<ChatCircleText size={22} weight="bold" className="text-blue" aria-hidden />} title={t('sendFeedback')} note={t('feedbackHelp')} href={mailto(t('feedbackSubject'), `${t('feedbackBody')}\n\n\n(${look}, ${window.innerWidth}×${window.innerHeight})`)} />
+      </div>
+
       <p className="flex justify-center gap-5 pb-2 text-sm text-pencil">
         <button onClick={() => navigate('/privacy')} className="underline underline-offset-2 hover:text-ink">
           {t('privacy')}
@@ -145,6 +162,20 @@ function ThemeSwatch({ look }: { look: Look }) {
         <span className="mt-1.5 block h-1.5 w-20 rounded-full bg-[#5A6172]/40" />
       </span>
     </span>
+  );
+}
+
+function LinkRow({ icon, title, note, href, onClick }: { icon: ReactNode; title: string; note: string; href?: string; onClick?: () => void }) {
+  const Tag = href ? 'a' : 'button';
+  return (
+    <Tag href={href} onClick={onClick} className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-blue-soft/40">
+      <span className="shrink-0">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-pencil">{note}</span>
+      </span>
+      <CaretRight size={18} weight="bold" className="shrink-0 text-pencil transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </Tag>
   );
 }
 

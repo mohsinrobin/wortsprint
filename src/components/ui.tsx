@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, Sparkle } from '@phosphor-icons/react';
 import type { MemoryState } from '../types';
 import { useT } from '../lib/i18n';
+import { navigate } from '../lib/router';
 
 export const STATE_COLOR: Record<MemoryState, string> = {
   new: 'bg-line',
@@ -98,6 +99,9 @@ export function PremiumNotice({ body }: { body: string }) {
       <h2 className="mt-3 text-xl font-semibold">{t('premiumTitle')}</h2>
       <p className="mt-2 text-[15px] text-pencil">{body}</p>
       <p className="mt-3 text-[15px] text-pencil">{t('premiumSoon')}</p>
+      <button className="btn-ghost mt-5 w-full" onClick={() => navigate('/premium')}>
+        {t('premiumMore')}
+      </button>
     </div>
   );
 }

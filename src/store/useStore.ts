@@ -7,7 +7,9 @@ import * as db from '../store/db';
 import { applyOutcome, emptyProgress, memoryState, type Outcome } from '../engine/srs';
 import { applySessionToLevel, buildLevels, checkMastery, emptyLevelProgress, evaluateBoss } from '../engine/levels';
 import type { SessionMode, SessionSummary } from '../engine/session';
-import { currentStreak, localDay, newBadges, overview } from '../engine/stats';
+import { applyJokers, localDay, logSession, newBadges, overview, streakOf } from '../engine/stats';
+import { DEFAULT_DAILY_GOAL } from '../engine/tuning';
+import { quizMarks } from '../engine/daily';
 import { challengePassed, type ChallengeResult } from '../engine/challenge';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +25,10 @@ export const DEFAULT_SETTINGS: Settings = {
   selectedLevels: [],
   showSituationHint: false,
   speedInput: 'choice',
+  dailyGoal: DEFAULT_DAILY_GOAL,
+  onboarded: false,
+  startList: 'a1',
+  speakWords: false,
 };
 
 const EMPTY_PROFILE: Profile = {
@@ -34,6 +40,9 @@ const EMPTY_PROFILE: Profile = {
   totalCorrect: 0,
   totalMs: 0,
   recent: [],
+  days: {},
+  jokers: 0,
+  frozenDays: [],
 };
 
 export interface PlayConfig {
@@ -45,6 +54,8 @@ export interface PlayConfig {
   extra?: string[];
   /** Mutprobe number (0-based) for challenge runs. */
   challenge?: number;
+  /** Local day of the Tagesquiz this run plays. */
+  daily?: string;
   /** Where "back" goes after the session. */
   returnTo: string;
 }
@@ -62,6 +73,12 @@ export interface FinishResult {
   badges: string[];
   bossPassed?: boolean;
   challengePassed?: boolean;
+  /** Streak after this session, in days. */
+  streak: number;
+  /** This session took the day's XP over the daily goal. */
+  goalReached: boolean;
+  /** This session earned a Joker. */
+  jokerEarned: boolean;
 }
 
 interface State {
@@ -99,10 +116,24 @@ interface State {
 
 // --- persistence helpers -------------------------------------------------
 
-const timers: Record<string, ReturnType<typeof setTimeout>> = {};
+const pending = new Map<string, { fn: () => void; timer: ReturnType<typeof setTimeout> }>();
 function debounce(key: string, fn: () => void, ms = 400) {
-  clearTimeout(timers[key]);
-  timers[key] = setTimeout(fn, ms);
+  clearTimeout(pending.get(key)?.timer);
+  pending.set(key, { fn, timer: setTimeout(() => (pending.delete(key), fn()), ms) });
+}
+
+/** Write everything still waiting (settings), when the page is hidden or closed. */
+function flushSaves() {
+  for (const p of pending.values()) {
+    clearTimeout(p.timer);
+    p.fn();
+  }
+  pending.clear();
+}
+if (typeof document !== 'undefined') {
+  // Phones rarely fire "unload"; hidden is the last moment that reliably runs.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flushSaves());
+  window.addEventListener('pagehide', flushSaves);
 }
 
 function mergeBundledSituations(stored: Word[], fresh: Word[]): Word[] {
@@ -133,11 +164,13 @@ export const useStore = create<State>((set, get) => {
   const persist = {
     collections: () => debounce('collections', () => db.saveCollections(get().collections)),
     words: (id: string) => debounce(`words:${id}`, () => db.saveWords(id, get().words[id] ?? [])),
-    progress: () => debounce('progress', () => db.saveProgress(get().progress), 600),
-    levels: () => debounce('levels', () => db.saveLevels(get().levels)),
-    challenges: () => debounce('challenges', () => db.saveChallenges(get().challenges)),
+    // Learning state is written at once: a write that only starts while the page
+    // is closing is dropped by the browser, and people close the app right after an answer.
+    progress: () => void db.saveProgress(get().progress),
+    levels: () => void db.saveLevels(get().levels),
+    challenges: () => void db.saveChallenges(get().challenges),
     settings: () => debounce('settings', () => db.saveSettings(get().settings)),
-    profile: () => debounce('profile', () => db.saveProfile(get().profile)),
+    profile: () => void db.saveProfile(get().profile),
   };
 
   const setWords = (id: string, list: Word[]) => {
@@ -165,20 +198,27 @@ export const useStore = create<State>((set, get) => {
 
       if (!snap.collections) {
         // First run: install the bundled lists, downloaded side by side so a phone waits for one round trip, not four.
-        const lists = await Promise.all(bundles.map((b) => db.fetchBundle(b.id)));
+        const lists = await Promise.allSettled(bundles.map((b) => db.fetchBundle(b.id)));
+        // Nothing arrived (no network on the first visit): save nothing, so the app can show Retry.
+        if (!lists.some((l) => l.status === 'fulfilled')) throw new Error('Could not download the word lists');
         for (const [i, b] of bundles.entries()) {
-          words[b.id] = lists[i];
+          const l = lists[i];
+          // A list that failed comes back on the next start through the "missing list" branch below.
+          if (l.status !== 'fulfilled') continue;
+          words[b.id] = l.value;
           versions[b.id] = b.version;
           collections.push({ id: b.id, name: b.name, description: b.description, createdAt: Date.now(), bundled: true });
           await db.saveWords(b.id, words[b.id]);
         }
         await db.saveCollections(collections);
       } else {
-        // A bundled list the user no longer has (deleting was possible in
-        // early test builds) comes back, with its progress untouched.
+        // A bundled list the user does not have (a failed first download, or
+        // deleted in an early test build) comes back, with its progress untouched.
         for (const b of bundles) {
           if (collections.some((c) => c.id === b.id)) continue;
-          words[b.id] = words[b.id]?.length ? words[b.id] : await db.fetchBundle(b.id);
+          const list = words[b.id]?.length ? words[b.id] : await db.fetchBundle(b.id).catch(() => null);
+          if (!list) continue;
+          words[b.id] = list;
           versions[b.id] = b.version;
           collections = [...collections, { id: b.id, name: b.name, description: b.description, createdAt: Date.now(), bundled: true }];
           await db.saveWords(b.id, words[b.id]);
@@ -187,7 +227,10 @@ export const useStore = create<State>((set, get) => {
         // Newer bundle (e.g. more situations): merge without touching edits.
         for (const b of bundles) {
           if (!words[b.id] || versions[b.id] === b.version) continue;
-          words[b.id] = mergeBundledSituations(words[b.id], await db.fetchBundle(b.id));
+          // A failed download keeps the old version number, so the next start tries again.
+          const fresh = await db.fetchBundle(b.id).catch(() => null);
+          if (!fresh) continue;
+          words[b.id] = mergeBundledSituations(words[b.id], fresh);
           versions[b.id] = b.version;
           await db.saveWords(b.id, words[b.id]);
         }
@@ -212,6 +255,16 @@ export const useStore = create<State>((set, get) => {
       if (settings.difficulty !== 'normal' && (Object.keys(normal) as QuestionKind[]).every((k) => settings.timers[k] === normal[k])) {
         settings.timers = { ...DIFFICULTY_TIMERS[settings.difficulty] };
       }
+      if (db.DEMO && !snap.profile) {
+        // Loaded only for "?demo", so the sample data stays out of the normal bundle.
+        const demo = (await import('./demo')).demoData(words, Date.now());
+        Object.assign(snap, demo);
+        await Promise.all([db.saveProgress(demo.progress), db.saveLevels(demo.levels), db.saveProfile(demo.profile), db.saveChallenges(demo.challenges)]);
+      }
+      // A Joker covers a day missed since the last visit, before the streak is shown.
+      const saved = { ...EMPTY_PROFILE, ...snap.profile };
+      const profile = applyJokers(saved, Date.now());
+      if (profile !== saved) await db.saveProfile(profile);
       set({
         ready: true,
         collections,
@@ -220,7 +273,7 @@ export const useStore = create<State>((set, get) => {
         levels: snap.levels ?? {},
         challenges: snap.challenges ?? {},
         settings,
-        profile: { ...EMPTY_PROFILE, ...snap.profile },
+        profile,
       });
     },
 
@@ -350,20 +403,24 @@ export const useStore = create<State>((set, get) => {
       }
 
       const day = localDay(now);
+      const logged = logSession(s.profile, xp, now);
       const profile: Profile = {
-        ...s.profile,
+        ...logged,
         xp: s.profile.xp + xp,
-        practiceDays: s.profile.practiceDays.includes(day) ? s.profile.practiceDays : [...s.profile.practiceDays, day].slice(-400),
         sessions: s.profile.sessions + 1,
         totalAnswers: s.profile.totalAnswers + summary.answered,
         totalCorrect: s.profile.totalCorrect + summary.correct,
         totalMs: s.profile.totalMs + summary.avgMs * summary.correct,
         recent: [{ at: now, title: config.title, accuracy: summary.accuracy, answered: summary.answered, xp }, ...s.profile.recent].slice(0, 12),
       };
+      // Only the first Tagesquiz run of a day is scored; later runs are practice.
+      if (config.daily && profile.quiz?.day !== config.daily) profile.quiz = { day: config.daily, marks: quizMarks(summary.words.map((w) => w.firstTry)) };
+      const streak = streakOf(profile, now);
+      const goal = s.settings.dailyGoal;
       const ov = overview(s.allWords(), s.progress, now);
       const earned = newBadges({
         profile,
-        streak: currentStreak(profile.practiceDays, now),
+        streak,
         mastered: ov.mastered,
         levelsPassed: Object.values(levels).filter((l) => l.bossPassed).length,
         lastSession: { accuracy: summary.accuracy, answered: summary.answered, speedScore, maxCombo },
@@ -373,7 +430,14 @@ export const useStore = create<State>((set, get) => {
       persist.levels();
       persist.profile();
       if (challenges !== s.challenges) persist.challenges();
-      return { badges: earned, bossPassed, challengePassed: passedChallenge };
+      return {
+        badges: earned,
+        bossPassed,
+        challengePassed: passedChallenge,
+        streak,
+        goalReached: (s.profile.days[day] ?? 0) < goal && profile.days[day] >= goal,
+        jokerEarned: profile.jokers > s.profile.jokers,
+      };
     },
 
     startPlay(config) {

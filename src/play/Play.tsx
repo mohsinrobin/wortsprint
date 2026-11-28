@@ -7,9 +7,12 @@ import { useT } from '../lib/i18n';
 import { usePaid } from '../lib/premium';
 import { play as sfx } from '../lib/sfx';
 import confetti from 'canvas-confetti';
-import { ArrowLeft, ShareNetwork, Sparkle, SpeakerHigh, X } from '@phosphor-icons/react';
+import { ArrowLeft, Cards, ShareNetwork, Sparkle, SpeakerHigh, X } from '@phosphor-icons/react';
 import { GermanWord, gradeFor, StateBadge } from '../components/ui';
 import { BadgeIcon } from '../components/icons';
+import { DayCard } from '../components/DayCard';
+import { appUrl, QuizMarks, shareText } from '../components/Daily';
+import { quizMarks, quizShare } from '../engine/daily';
 import { Ring, Stamp, Tick } from '../components/marks';
 import { SessionRunner, type RunnerResult } from './SessionRunner';
 import { summarize, type AnswerRecord, type SessionSummary } from '../engine/session';
@@ -20,6 +23,7 @@ import { challengePlay, ladderPlay, nextStage, stagePlay } from './configs';
 import { CHALLENGES, challengeNeedsPremium } from '../engine/challenge';
 import { speak } from './speak';
 import { useLook } from '../lib/look';
+import { clearRun, loadRun, saveRun, type RunnerSave, type SavedRun } from './resume';
 
 const GROUP = 5;
 
@@ -31,21 +35,29 @@ function cssColor(name: string): string {
 
 export function Play() {
   const config = useStore((s) => s.play);
+  const startPlay = useStore((s) => s.startPlay);
   const [runId, setRunId] = useState(0);
+  // After a reload the store has no session: pick up the one saved in this tab, if any.
+  const [saved] = useState(() => (useStore.getState().play ? null : loadRun()));
   useEffect(() => {
-    if (!config) navigate('/');
-  }, [config]);
+    if (config) return;
+    if (saved) startPlay(saved.config);
+    else navigate('/');
+  }, [config, saved, startPlay]);
   if (!config) return null;
-  return <PlayInner key={`${runId}-${config.title}-${config.wordIds.join()}`} onReplay={() => setRunId((n) => n + 1)} />;
+  const resume = runId === 0 && config === saved?.config ? saved : null;
+  return <PlayInner key={`${runId}-${config.title}-${config.wordIds.join()}`} resume={resume} onReplay={() => setRunId((n) => n + 1)} />;
 }
 
-function PlayInner({ onReplay }: { onReplay: () => void }) {
+function PlayInner({ resume, onReplay }: { resume: SavedRun | null; onReplay: () => void }) {
   const t = useT();
   const config = useStore((s) => s.play)!;
   const wordById = useStore((s) => s.wordById);
   const finishSession = useStore((s) => s.finishSession);
   const sound = useStore((s) => s.settings.sound);
   const isLearn = config.stage === 'learn';
+  // Timed and exam sessions are short and cannot be paused, so a reload must not hand out a fresh timer.
+  const resumable = config.mode.type === 'stage' || config.mode.type === 'ladder';
 
   const groups = useMemo(() => {
     const out: string[][] = [];
@@ -53,15 +65,25 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
     return out;
   }, [config.wordIds]);
 
-  const [group, setGroup] = useState(0);
-  const [phase, setPhase] = useState<'preview' | 'run' | 'done'>(isLearn ? 'preview' : 'run');
-  const [cardIdx, setCardIdx] = useState(0);
-  const historyRef = useRef<AnswerRecord[]>([]);
-  const totals = useRef({ xp: 0, score: 0, maxCombo: 0 });
+  const [group, setGroup] = useState(resume?.group ?? 0);
+  const [phase, setPhase] = useState<'preview' | 'run' | 'done'>(resume?.phase ?? (isLearn ? 'preview' : 'run'));
+  const [cardIdx, setCardIdx] = useState(resume?.cardIdx ?? 0);
+  const historyRef = useRef<AnswerRecord[]>(resume?.history ?? []);
+  const totals = useRef(resume?.totals ?? { xp: 0, score: 0, maxCombo: 0 });
+  const runner = useRef<RunnerSave | undefined>(resume?.runner);
   const [result, setResult] = useState<SummaryResult | null>(null);
 
+  const save = () => {
+    if (!resumable) clearRun();
+    else if (phase !== 'done') saveRun({ config, group, phase, cardIdx, history: historyRef.current, totals: totals.current, runner: runner.current });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(save, [group, phase, cardIdx]);
+
   const quit = () => {
-    if (historyRef.current.length === 0 || window.confirm(t('quitConfirm'))) navigate(config.returnTo);
+    if (historyRef.current.length > 0 && !window.confirm(t('quitConfirm'))) return;
+    clearRun();
+    navigate(config.returnTo);
   };
 
   const finish = () => {
@@ -70,6 +92,7 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
     const recallWordIds = [...new Set(history.filter((h) => h.typed).map((h) => h.wordId))];
     const r = finishSession({ config, summary, xp: totals.current.xp, recallWordIds, speedScore: totals.current.score, maxCombo: totals.current.maxCombo });
     sfx('finish', sound);
+    clearRun();
     setResult({ summary, ...r, ...totals.current });
     setPhase('done');
   };
@@ -77,6 +100,7 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
   const onRunDone = (r: RunnerResult) => {
     historyRef.current = [...historyRef.current, ...r.history];
     totals.current = { xp: totals.current.xp + r.xp, score: totals.current.score + r.score, maxCombo: Math.max(totals.current.maxCombo, r.maxCombo) };
+    runner.current = undefined;
     if (isLearn && group + 1 < groups.length) {
       setGroup((g) => g + 1);
       setCardIdx(0);
@@ -112,6 +136,11 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
       mode={config.mode}
       wordIds={isLearn ? groups[group] : config.wordIds}
       extra={config.extra}
+      resume={runner.current}
+      onSave={(r) => {
+        runner.current = r;
+        save();
+      }}
       onDone={onRunDone}
       onQuit={quit}
     />
@@ -121,7 +150,11 @@ function PlayInner({ onReplay }: { onReplay: () => void }) {
 function LearnCard({ word, index, total, last, onNext, onBack, onQuit }: { word?: Word; index: number; total: number; last: boolean; onNext: () => void; onBack?: () => void; onQuit: () => void }) {
   const t = useT();
   const lang = useStore((s) => s.settings.meaningLang);
+  const speakWords = useStore((s) => s.settings.speakWords);
   const look = useLook();
+  useEffect(() => {
+    if (speakWords && word) speak(word.de);
+  }, [speakWords, word]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') {
@@ -208,6 +241,7 @@ interface SummaryResult {
   badges: string[];
   bossPassed?: boolean;
   challengePassed?: boolean;
+  jokerEarned: boolean;
   xp: number;
   score: number;
   maxCombo: number;
@@ -244,17 +278,11 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
   const isChallenge = ch !== undefined;
   const examPassed = boss ? boss.passed : isChallenge ? !!result.challengePassed : undefined;
   const [shared, setShared] = useState(false);
+  const marks = config.daily ? quizMarks(summary.words.map((w) => w.firstTry)) : '';
+  const quizScored = useStore((s) => s.profile.quiz?.marks === marks);
   const share = async () => {
-    const text = `${t('shareText', { n: (ch ?? 0) + 1, c: summary.correct, total: config.wordIds.length })} ${location.origin}${location.pathname}`;
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        setShared(true);
-      }
-    } catch {
-      // Share sheet dismissed.
-    }
+    const url = appUrl();
+    setShared(await shareText(config.daily ? quizShare(config.daily, marks, url) : `${t('shareText', { n: (ch ?? 0) + 1, c: summary.correct, total: config.wordIds.length })} ${url}`));
   };
 
   const practice = summary.needsPractice.map((id) => wordById(id)).filter((w): w is Word => !!w);
@@ -288,6 +316,12 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
           </div>
           {examPassed !== undefined && <Stamp tone={examPassed ? 'ok' : 'pen'}>{examPassed ? 'Bestanden!' : 'Nochmal!'}</Stamp>}
         </div>
+        {config.daily && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <QuizMarks marks={marks} />
+            {!quizScored && <p className="max-w-xs text-sm text-pencil">{t('quizPractice')}</p>}
+          </div>
+        )}
         {boss && <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">{boss.passed ? t(nextLevelPremium ? 'bossPassedPremium' : 'bossPassed') : t('bossFailed')}</p>}
         {isChallenge && (
           <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">
@@ -307,6 +341,16 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
           <SummaryStat label={t('finalScore')} value={<span className="hand text-[26px] text-blue">{result.score}</span>} />
           <SummaryStat label={t('maxCombo')} value={`×${result.maxCombo}`} />
         </dl>
+      )}
+
+      {/* The day after this session: goal ring, the week, the streak. */}
+      <div className="mt-3">
+        <DayCard />
+      </div>
+      {result.jokerEarned && (
+        <p className="mt-3 flex items-center gap-2 text-[15px] font-semibold text-gold">
+          <Cards size={18} weight="fill" aria-hidden /> {t('jokerEarned')}
+        </p>
       )}
 
       {result.badges.length > 0 && (
@@ -351,8 +395,8 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
             {nextChallengePremium && <Sparkle size={18} weight="fill" aria-hidden />} Mutprobe {ch + 2}
           </button>
         )}
-        {isChallenge && examPassed && (
-          <button className="btn-ghost flex-1" onClick={share}>
+        {((isChallenge && examPassed) || config.daily) && (
+          <button className={`${config.daily ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={share}>
             <ShareNetwork size={18} weight="bold" aria-hidden /> {shared ? t('copied') : t('shareResult')}
           </button>
         )}

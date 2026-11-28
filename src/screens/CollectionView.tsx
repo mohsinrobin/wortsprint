@@ -6,7 +6,7 @@ import { navigate } from '../lib/router';
 import { useT } from '../lib/i18n';
 import { usePaid } from '../lib/premium';
 import { PageHeader, StateBadge, GermanWord, Empty } from '../components/ui';
-import { buildLevels, isLevelUnlocked, levelNeedsPremium, STAGES, checkMastery } from '../engine/levels';
+import { buildLevels, isLevelUnlocked, levelNeedsPremium, STAGES, checkMastery, LEVEL_SIZE } from '../engine/levels';
 import { memoryState } from '../engine/srs';
 import { fullMeaning } from '../engine/questions';
 import { ladderPlay } from '../play/configs';
@@ -133,7 +133,8 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
   );
 }
 
-function WordBrowser({ words }: { words: Word[] }) {
+/** Searchable word list. `mixed` is for several lists at once: rows then name their list. */
+export function WordBrowser({ words, mixed }: { words: Word[]; mixed?: boolean }) {
   const t = useT();
   const progress = useStore((s) => s.progress);
   const lang = useStore((s) => s.settings.meaningLang);
@@ -142,7 +143,9 @@ function WordBrowser({ words }: { words: Word[] }) {
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const sorted = [...words].sort((a, b) => a.order - b.order);
+    const sorted = mixed ? words : [...words].sort((a, b) => a.order - b.order);
+    // Several lists: nothing is shown until the learner types, so the page stays short.
+    if (mixed && !s) return [];
     return s ? sorted.filter((w) => w.de.toLowerCase().includes(s) || w.en.toLowerCase().includes(s)) : sorted;
   }, [words, q]);
 
@@ -152,19 +155,23 @@ function WordBrowser({ words }: { words: Word[] }) {
         <MagnifyingGlass size={18} weight="bold" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pencil" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} className="input !pl-10" type="search" />
       </div>
-      <div className="card divide-y divide-line overflow-hidden">
-        {filtered.slice(0, limit).map((w) => (
-          <div key={w.id} className="flex items-center gap-3 px-4 py-3">
-            <span className="hand w-10 shrink-0 text-lg text-pencil">L{Math.floor(w.order / 20) + 1}</span>
-            <div className="min-w-0 flex-1">
-              <GermanWord de={w.de} article={w.article} className="font-semibold" />
-              <div className="truncate text-sm text-pencil">{fullMeaning(w, lang)}</div>
+      {(!mixed || q.trim()) && (
+        <div className="card divide-y divide-line overflow-hidden">
+          {filtered.slice(0, limit).map((w) => (
+            <div key={w.id} className="flex items-center gap-3 px-4 py-3">
+              <span className={`hand shrink-0 text-lg text-pencil ${mixed ? 'w-16' : 'w-10'}`}>
+                {mixed && `${w.collectionId.toUpperCase().slice(0, 2)} `}L{Math.floor(w.order / LEVEL_SIZE) + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <GermanWord de={w.de} article={w.article} className="font-semibold" />
+                <div className="truncate text-sm text-pencil">{fullMeaning(w, lang)}</div>
+              </div>
+              <StateBadge state={memoryState(progress[w.id])} />
             </div>
-            <StateBadge state={memoryState(progress[w.id])} />
-          </div>
-        ))}
-        {filtered.length === 0 && <div className="p-6 text-center text-[15px] text-pencil">{t('noMatches')}</div>}
-      </div>
+          ))}
+          {filtered.length === 0 && (!mixed || q.trim()) && <div className="p-6 text-center text-[15px] text-pencil">{t('noMatches')}</div>}
+        </div>
+      )}
       {filtered.length > limit && (
         <button className="btn-ghost mt-3 w-full" onClick={() => setLimit((l) => l + 200)}>
           {t('showMore', { n: Math.min(200, filtered.length - limit) })}

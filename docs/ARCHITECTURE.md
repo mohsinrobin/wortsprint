@@ -61,16 +61,26 @@ with plain `vitest` in a Node environment.
    `data-theme` and `data-look` on `<html>` before React loads.
 2. `main.tsx` asks the browser for persistent storage (`navigator.storage.persist()`), then
    mounts `<App>` inside `<ErrorBoundary>`.
-3. `App` calls `init()` and shows "Loading your vocabulary…" until `ready` is true.
+3. `App` calls `init()` and shows "Loading your vocabulary…" until `ready` is true. If
+   `init()` throws (no list could be downloaded on a first visit), it shows a message and a
+   "Try again" button that calls `init()` again.
 4. `init()` loads a snapshot from IndexedDB and fetches `collections/index.json`.
-   - **First visit** (no `collections` key): downloads all four lists in parallel, saves
-     them, records each list's `version`.
+   - **First visit** (no `collections` key): downloads all four lists in parallel
+     (`Promise.allSettled`), saves the ones that arrived and records their `version`. When
+     none arrived it saves nothing and throws. A list that failed is fetched on a later
+     start by the "missing list" branch.
    - **Later visits**: restores a bundled list that is missing, then for each list whose
      stored `version` differs from the index, downloads it and copies situations onto stored
      words that have none (`mergeBundledSituations`, line 108). Nothing else is updated.
      See WEAKNESSES.md item 1.
    - Refreshes bundled descriptions, merges saved settings over the defaults, forces
-     `uiLang` and `meaningLang` to `en`, and sets `ready`.
+     `uiLang` and `meaningLang` to `en`.
+   - With `?demo` and an empty profile, fills the demo database with sample progress
+     (`src/store/demo.ts`, loaded as its own chunk).
+   - Spends Jokers on days missed since the last visit (`applyJokers`), then sets `ready`.
+5. `App` shows the welcome screen (`src/screens/Welcome.tsx`) while `settings.onboarded` is
+   false and no session was ever finished.
+6. In production builds `main.tsx` registers the service worker `sw.js` on `load`.
 
 ## Session flow
 
@@ -92,8 +102,11 @@ Screen (Dashboard, LevelView, Mutprobe, CollectionView)
                            └─ Summary screen (grade, stamp, next step)
 ```
 
-`PlayConfig` and the running session live only in memory. Reloading `#/play` finds no config
-and goes Home (`src/play/Play.tsx:35`).
+`PlayConfig` lives in memory. For `stage` and `ladder` sessions, `Play.tsx` also writes the
+config, the Learn position, the history so far and the runner's `SessionState` to
+`sessionStorage` (`ws-run`, `src/play/resume.ts`) after every answer and every Learn card.
+Reloading `#/play` picks that copy up and continues at the same question. Timed modes
+(`boss`, `speed`, `challenge`, `quiz`) are not saved, so a reload goes Home as before.
 
 ### Session modes (`src/engine/session.ts`)
 
@@ -104,6 +117,7 @@ and goes Home (`src/play/Play.tsx:35`).
 | `boss` | Stage 6 | Each word once in mixed kinds (reverse, typing, situation), no repeats, timers at 85%. |
 | `speed` | Speed Challenge | Each word once plus the level's hardest words again, score with combo multiplier. |
 | `challenge` | Mutprobe | Like `boss`, with three lives, Hard timers, strict typo tolerance and no hint. |
+| `quiz` | Tagesquiz | The given order (not shuffled), each word once, alternating `meaning` and `reverse`. Timed, no pause. Updates only words met before. |
 
 Question kinds, in the order a word climbs them: `meaning` (German to meaning, 4 choices),
 `reverse` (meaning to German, 4 choices), `typing` (type the German word), `situation` (read
@@ -123,6 +137,8 @@ a scene, type the word), `speed`.
 | Situations | `engine/situations.ts` | Rotates through a word's three situations; falls back to templates for words without any. |
 | Review selection, streak, XP, badges | `engine/stats.ts` | Due words first, topped up with weak words. |
 | Mutprobe | `engine/challenge.ts` | Pass = all 20 answered with fewer than 3 mistakes. Readiness = share of the words that are familiar or better. |
+| Daily goal, Jokers, week, forecast | `engine/stats.ts`, `engine/tuning.ts` | XP per local day in `Profile.days`. A Joker covers one missed day; one per 7th streak day, at most 2. Streak steps by calendar day. |
+| Tagesquiz, word of the day | `engine/daily.ts` | Seeded by the date from the free levels of A1 to B1, so the same for everyone. First run of a day is scored. |
 
 ## Saved data
 
@@ -134,11 +150,15 @@ IndexedDB database `wortsprint` (or `wortsprint-<name>` with `?profile=name`), o
 | `collections` | `Collection[]` | at install |
 | `words:<listId>` | `Word[]` for one list | at install and on bundle version change |
 | `bundleVersions` | `{ listId: version }` | every start |
-| `progress` | `{ wordId: WordProgress }` | after each answer, debounced 600 ms |
-| `levels` | `{ "listId:levelIndex": LevelProgress }` | after each session, debounced 400 ms |
-| `challenges` | `{ "index": ChallengeResult }` | after each Mutprobe run, debounced 400 ms |
-| `profile` | XP, practice days, badges, recent sessions | after each session, debounced 400 ms |
-| `settings` | `Settings` | on change, debounced 400 ms |
+| `progress` | `{ wordId: WordProgress }` | after each answer, at once |
+| `levels` | `{ "listId:levelIndex": LevelProgress }` | after each session, at once |
+| `challenges` | `{ "index": ChallengeResult }` | after each Mutprobe run, at once |
+| `profile` | XP, practice days, XP per day, Jokers, covered days, badges, recent sessions, latest Tagesquiz | after each session and when Jokers are spent at start, at once |
+| `settings` | `Settings` (including `dailyGoal`, `onboarded`, `startList`, `speakWords`) | on change, debounced 400 ms, flushed on `visibilitychange` (hidden) and `pagehide` |
+
+`sessionStorage`: `ws-run`, the running stage or review session (see Session flow).
+
+The demo database is `wortsprint-demo`, opened by `?demo`.
 
 `localStorage`: `ws-theme` (`light`, `dark`, or absent for "same as device") and `ws-look`
 (`heft` or `bahn`). They are in `localStorage` so `index.html` can read them synchronously.
@@ -160,8 +180,10 @@ rewrites, and `base: './'` in `vite.config.ts` lets the build run under any repo
 | `#/mutprobe`, `#/mutprobe/<index>` | `MutprobeList`, `MutprobeDetail` |
 | `#/play` | `Play` (no top bar or bottom nav) |
 | `#/settings`, `#/privacy` | `SettingsScreen`, `PrivacyPage` |
+| `#/premium` | `PremiumPage` (Free and Premium side by side, mail link) |
 
-Query parameters: `?profile=<name>` (separate database), `?look=heft|bahn` (sets the theme).
+Query parameters: `?profile=<name>` (separate database), `?demo` (database `wortsprint-demo`
+with sample progress), `?look=heft|bahn` (sets the theme).
 
 ## Themes
 
@@ -178,12 +200,22 @@ Details and rules are in `DESIGN.md`.
 - Fonts are bundled (`src/fonts.ts`). Sounds are synthesised with WebAudio (`src/lib/sfx.ts`).
 - Pronunciation uses the browser's `speechSynthesis` and prefers an on-device German voice
   (`src/play/speak.ts`).
-- The share button uses `navigator.share` or the clipboard.
+- The share buttons (Mutprobe, Tagesquiz) use `navigator.share` or the clipboard.
+- "Send feedback" and "Tell me when it is ready" are `mailto:` links; the app sends nothing.
+- Service worker (`src/sw.js`, production only): precaches the page, scripts, styles, icons
+  and Latin fonts of the build (about 1 MB). The page is network-first with a 3 s fallback
+  to the cache; build files are cache-first. Requests under `collections/` bypass it, so
+  word lists still come only from the network and IndexedDB.
 
 ## Deploy and tests
 
 - `.github/workflows/deploy.yml`: on push to `main`, Node 22, `npm ci`, `npm test`,
   `npm run build`, upload `dist/` to GitHub Pages.
-- Tests: 39 cases in `src/engine/engine.test.ts` covering parsing, answer checking, spaced
-  repetition, the session scheduler, levels and mastery, questions, stats, Mutprobe and the
-  letter clue. The store, startup, saving and all React components have no tests.
+- `npm run build` also writes `dist/sw.js` from `src/sw.js` with this build's file list (a
+  small plugin in `vite.config.ts`). Try the worker locally with `npm run preview` (launch
+  config `wortsprint-preview`, port 4173).
+- Tests: 48 cases in `src/engine/engine.test.ts` covering parsing, answer checking, spaced
+  repetition, the session scheduler, levels and mastery, questions, stats, the streak across
+  clock changes, Jokers and the day log, the review forecast, the Tagesquiz, Mutprobe and
+  the letter clue. The store, startup, saving, session resume, the service worker and all
+  React components have no tests.

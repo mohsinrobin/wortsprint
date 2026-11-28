@@ -1,24 +1,80 @@
 // Dashboard aggregates, streaks, XP and badges.
 import type { MemoryState, Profile, Word, WordProgress } from '../types';
 import { isDue, memoryState, reviewPriority } from './srs';
+import { DAY_HISTORY, JOKER_EVERY, JOKER_MAX } from './tuning';
 
 export function localDay(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Consecutive practice days ending today (or yesterday, so it survives until midnight). */
-export function currentStreak(days: string[], now: number): number {
+/** The calendar day before or after `ts`. Steps by date, not by 24 hours, so clock changes cannot skip or repeat a day. */
+export function shiftDay(ts: number, days: number): number {
+  const d = new Date(ts);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
+
+/** Consecutive practice days ending today (or yesterday, so it survives until midnight).
+    A day covered by a Joker keeps the run going but is not counted. */
+export function currentStreak(days: string[], now: number, frozen: string[] = []): number {
   const set = new Set(days);
-  const dayMs = 86400000;
+  const kept = new Set(frozen);
   let cursor = now;
-  if (!set.has(localDay(cursor))) cursor -= dayMs;
+  if (!set.has(localDay(cursor))) cursor = shiftDay(cursor, -1);
   let n = 0;
-  while (set.has(localDay(cursor))) {
-    n++;
-    cursor -= dayMs;
+  for (;;) {
+    const day = localDay(cursor);
+    if (set.has(day)) n++;
+    else if (!kept.has(day)) return n;
+    cursor = shiftDay(cursor, -1);
   }
-  return n;
+}
+
+export const streakOf = (p: Pick<Profile, 'practiceDays' | 'frozenDays'>, now: number) => currentStreak(p.practiceDays, now, p.frozenDays);
+
+/** Spend Jokers on the days missed since the last active day, when there are enough to cover all of them. */
+export function applyJokers(p: Profile, now: number): Profile {
+  if (!p.jokers) return p;
+  const active = new Set([...p.practiceDays, ...p.frozenDays]);
+  const missed: string[] = [];
+  let cursor = shiftDay(now, -1);
+  while (!active.has(localDay(cursor)) && missed.length <= p.jokers) {
+    missed.push(localDay(cursor));
+    cursor = shiftDay(cursor, -1);
+  }
+  if (!missed.length || missed.length > p.jokers) return p;
+  return { ...p, jokers: p.jokers - missed.length, frozenDays: [...p.frozenDays, ...missed].slice(-DAY_HISTORY) };
+}
+
+/** Book a finished session into the day log: the practice day, its XP, Jokers spent and earned. */
+export function logSession(profile: Profile, xp: number, now: number): Profile {
+  const p = applyJokers(profile, now);
+  const day = localDay(now);
+  const first = !p.practiceDays.includes(day);
+  const practiceDays = first ? [...p.practiceDays, day].slice(-DAY_HISTORY) : p.practiceDays;
+  const days = Object.fromEntries(Object.entries({ ...p.days, [day]: (p.days[day] ?? 0) + xp }).slice(-DAY_HISTORY));
+  const streak = currentStreak(practiceDays, now, p.frozenDays);
+  const earned = first && streak % JOKER_EVERY === 0 && p.jokers < JOKER_MAX;
+  return { ...p, practiceDays, days, jokers: p.jokers + (earned ? 1 : 0) };
+}
+
+/** Monday to Sunday of the week that contains `now`, as local days. */
+export function weekOf(now: number): string[] {
+  const monday = shiftDay(now, -((new Date(now).getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => localDay(shiftDay(monday, i)));
+}
+
+/** Words that come up for review on each of the next `days` days. Today includes everything overdue. */
+export function reviewForecast(progress: Record<string, WordProgress>, now: number, days = 7): number[] {
+  const out = Array<number>(days).fill(0);
+  const index = new Map(Array.from({ length: days }, (_, i) => [localDay(shiftDay(now, i)), i]));
+  for (const p of Object.values(progress)) {
+    if (!p.encounters || !p.due) continue;
+    const i = p.due <= now ? 0 : index.get(localDay(p.due));
+    if (i !== undefined) out[i]++;
+  }
+  return out;
 }
 
 export interface Overview {
