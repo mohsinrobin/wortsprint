@@ -9,9 +9,11 @@ interface Props {
   onTimeout: () => void;
   onTick?: (secondsLeft: number) => void;
   elapsedRef: React.MutableRefObject<number>;
+  /** false: only measure the answer time; never time out and show no ring. */
+  countdown?: boolean;
 }
 
-export function Timer({ limitMs, running, resetKey, onTimeout, onTick, elapsedRef }: Props) {
+export function Timer({ limitMs, running, resetKey, onTimeout, onTick, elapsedRef, countdown = true }: Props) {
   const [left, setLeft] = useState(limitMs);
   const startRef = useRef(0);
   const accRef = useRef(0);
@@ -33,8 +35,13 @@ export function Timer({ limitMs, running, resetKey, onTimeout, onTick, elapsedRe
     startRef.current = performance.now();
     let raf = 0;
     const loop = (now: number) => {
-      const elapsed = accRef.current + (now - startRef.current);
+      // The first frame can carry a time from before the start; never report a negative time.
+      const elapsed = Math.max(0, accRef.current + (now - startRef.current));
       elapsedRef.current = elapsed;
+      if (!countdown) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const remaining = Math.max(0, limitMs - elapsed);
       setLeft(remaining);
       const sec = Math.ceil(remaining / 1000);
@@ -54,8 +61,9 @@ export function Timer({ limitMs, running, resetKey, onTimeout, onTick, elapsedRe
       cancelAnimationFrame(raf);
       accRef.current += performance.now() - startRef.current;
     };
-  }, [running, resetKey, limitMs, elapsedRef]);
+  }, [running, resetKey, limitMs, elapsedRef, countdown]);
 
+  if (!countdown) return null;
   const frac = limitMs ? left / limitMs : 0;
   const r = 20;
   const c = 2 * Math.PI * r;

@@ -293,6 +293,13 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
   };
 
   const grade = gradeFor(summary.accuracy);
+  // A weak normal stage: teach the order of the buttons (practise or repeat first, next stage second).
+  const tough = !!config.stage && config.stage !== 'boss' && summary.accuracy < 0.6;
+  const nextStageButton = next && level && config.stage !== 'boss' && (
+    <button className={`${tough ? 'btn-ghost' : 'btn-primary'} flex-1`} onClick={() => go(stagePlay(level, next, collectionName, settings.uiLang))}>
+      {t('nextStage')}: {t(`stage_${next}`)}
+    </button>
+  );
   const celebrate = examPassed || (summary.answered >= 5 && grade.grade === 1);
   useEffect(() => {
     if (!celebrate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -312,9 +319,14 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
             <Ring>
               <span className="hand text-6xl font-bold leading-none text-pen">{grade.grade}</span>
             </Ring>
-            <div className="hand text-xl text-pen">{grade.word}</div>
+            <div className="hand text-xl text-pen">{grade.word} <span className="font-sans text-sm text-pencil">· {t(`gradeWord_${grade.grade}` as never)}</span></div>
           </div>
-          {examPassed !== undefined && <Stamp tone={examPassed ? 'ok' : 'pen'}>{examPassed ? 'Bestanden!' : 'Nochmal!'}</Stamp>}
+          {examPassed !== undefined && (
+            <div className="text-center">
+              <Stamp tone={examPassed ? 'ok' : 'pen'}>{examPassed ? 'Bestanden!' : 'Nochmal!'}</Stamp>
+              <div className="mt-1 text-xs text-pencil">{t(examPassed ? 'stampPassed' : 'stampAgain')}</div>
+            </div>
+          )}
         </div>
         {config.daily && (
           <div className="mt-5 flex flex-col items-center gap-2">
@@ -389,7 +401,8 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
         <WordList title={t('solidWords')} ids={summary.solid} tone="green" />
       </div>
 
-      <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      {tough && <p className="mt-7 text-center text-[15px] text-pencil">{t('toughRound')}</p>}
+      <div className={`${tough ? 'mt-3' : 'mt-7'} flex flex-col gap-2 sm:flex-row sm:flex-wrap`}>
         {isChallenge && examPassed && CHALLENGES[ch + 1] && (
           <button className="btn flex-1 bg-pen text-sheet shadow-press hover:bg-pen/90" onClick={() => (nextChallengePremium ? navigate(`/mutprobe/${ch + 1}`) : go(challengePlay(ch + 1)))}>
             {nextChallengePremium && <Sparkle size={18} weight="fill" aria-hidden />} Mutprobe {ch + 2}
@@ -408,19 +421,17 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
             {nextLevelPremium ? <><Sparkle size={18} weight="fill" aria-hidden /> {t('level')} {nextLevel.index + 1}: {t('premium')}</> : <>{t('level')} {nextLevel.index + 1}: {t('stage_learn')}</>}
           </button>
         )}
-        {next && level && config.stage !== 'boss' && (
-          <button className="btn-primary flex-1" onClick={() => go(stagePlay(level, next, collectionName, settings.uiLang))}>
-            {t('nextStage')}: {t(`stage_${next}`)}
-          </button>
-        )}
+        {!tough && nextStageButton}
         {practice.length > 0 && (
-          <button className="btn-ghost flex-1" onClick={() => go(ladderPlay(t('practiceMistakes'), practice, config.returnTo, config.levelKey))}>
+          <button className={`${tough ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={() => go(ladderPlay(t('practiceMistakes'), practice, config.returnTo, config.levelKey))}>
             {t('practiceMistakes')} ({practice.length})
           </button>
         )}
-        <button className="btn-ghost flex-1" onClick={onReplay}>
+        <button className={`${tough && practice.length === 0 ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={onReplay}>
           {t('playAgain')}
         </button>
+        {/* After a weak round, moving on comes last, in the reading and tab order too. */}
+        {tough && nextStageButton}
         <button className="btn-ghost flex-1" onClick={() => navigate(config.returnTo)}>
           {isChallenge ? t('backToMutprobe') : level ? t('backToLevel') : t('home')}
         </button>

@@ -337,7 +337,8 @@ a test run, not a skipped merge.
 **Evidence: from code only.** `quizWords` and `wordOfDay` (`src/engine/daily.ts`) pick from
 the first 100 words of A1, A2 and B1 by `order`. While `data/raw` is frozen every install
 has the same order. After a rebuild in a new order (item 1), an old install and a new
-install get different quizzes on the same day until item 1 is fixed.
+install get different quizzes on the same day until item 1 is fixed. Since decision 0024 the
+picks are per list (`QUIZ_MIX`), so the order inside each list still matters.
 
 ### 26. Store, startup and the new screens still have no tests
 
@@ -365,33 +366,69 @@ needs a local build.
 Art. 6(1)(f) GDPR) for the two mail links of decision 0020, written by Claude. The owner
 should read it before it goes live.
 
+### 30. Premium cannot be protected without a backend
+
+**Evidence: by design (decision 0022), attacks recorded in the test report of 28 November
+2026.** The signed licence stops a fake flag or a self-made licence. It cannot stop: reading
+the premium word lists, which are public JSON in `public/collections/`; rewriting the app's
+JavaScript in the developer tools; copying a licence to another browser; or moving the
+device clock back to revive an expired licence. The fix belongs to the SaaS phase: accounts,
+a server that issues licences, and premium lists served only after the server checks one.
+
+### 31. A shown answer is rejected when typed exactly
+
+**Evidence: measured in the agent test of 28 November 2026.** After a wrong typed answer the
+app shows "die Disco, Disko(thek)". Typing exactly that gives "Not quite"; only "die Disco",
+"die Disko" or "die Diskothek" count. Same pattern for "der Zentimeter, cm".
+
+### 32. Small findings from the agent tests of 28 November 2026
+
+**Evidence: measured unless marked.**
+- "Avg. response -0.0s" after very fast answers: the first animation frame carries a time
+  before the timer's start (`src/components/Timer.tsx:33`). Fixed 28 November 2026: the timer
+  never reports a negative time.
+- A passed Mutprobe shows "0% ready" next to "Best: 20/20".
+- A failed Boss shows "+0 XP" and a lower retention with no words of explanation.
+- When a subscription runs out, the learner sees the generic Premium notice, not "your plan ended".
+- The welcome answers are lost if the page reloads within about a second (settings are debounced).
+- Back, theme and pronounce buttons are 32 to 36 px; Settings and Privacy links are 16 to 24 px high.
+- On a phone the "Next" button of a learn card ends 10 px inside the home-bar area (emulated).
+- On a phone the checkout's expiry, CVC and Pay sit below the keyboard until scrolled (inferred).
+- Typo in `data/raw/a1.txt:23`: "appitite" (content is frozen, gotcha 1).
+
 ---
 
 ## Security
 
-No serious issue found. Checked on 14 November 2026:
+Full attack round on 28 November 2026 (15 attacks, local build, live site and repo). No way
+found to run foreign code, reach another site, or get Premium without a valid licence.
 
-- `npm audit`: 0 vulnerabilities.
-- No `dangerouslySetInnerHTML`, `innerHTML` or `eval` in `src/`. All text is rendered by
-  React.
-- URL input is contained: a broken `%` in the hash is kept raw (`src/lib/router.ts:9`),
-  collection ids from the URL read own keys only (`src/store/useStore.ts:434`), `?profile=`
-  is reduced to word characters (`src/store/db.ts:9`), `?look=` accepts two values.
-- No secrets in the repo. The only personal data is the operator's name and public email in
-  `src/lib/legal.ts`, published on purpose (decision 0011).
-- No third-party requests at runtime. Rechecked 17 November 2026: the new features add no
-  request. The service worker (`src/sw.js`) answers same-origin GET requests only.
-- `npm audit` was not run again on 17 November 2026. No package was added or updated.
+- XSS through the URL, search and typed answers: none. No `dangerouslySetInnerHTML`,
+  `innerHTML`, `eval` or input-built `RegExp` in `src/`; all text is rendered by React.
+- URL input is contained: a broken `%` stays raw (`src/lib/router.ts`), ids read own keys
+  only (`wordsOf`), `?profile=` is reduced to word characters, `?look=` accepts two values.
+  Prototype pollution through `__proto__`/`constructor` routes: none.
+- Content-Security-Policy meta tag since 28 November 2026 (`vite.config.ts`): only the app's
+  own files and the hashed theme script run; requests to other hosts are blocked (measured).
+- Damaged saved data no longer locks a device out: `loadSnapshot` drops records of the wrong
+  shape, and a damaged Joker count is clamped (it used to freeze the start).
+- The live site makes requests to `mohsinrobin.github.io` only; it has HTTPS with HSTS and
+  no payment code. `npm audit`: 0 vulnerabilities. No secrets in files or history.
+- CI: the build job has read access only; only the deploy job may publish to Pages.
 
-Minor points:
+Open, low:
 
-- The Premium lock is not a security boundary (item 7).
-- `.github/workflows/deploy.yml` pins actions by major tag (`@v4`), not by commit hash. The
-  workflow has only the permissions Pages needs.
-- GitHub Pages cannot send a Content-Security-Policy header. A `<meta>` policy is possible
-  but the inline theme script in `index.html` would need a hash.
-- `importBackup` writes unvalidated JSON into storage (`src/store/useStore.ts:407`). It has
-  no caller and is on the delete list (item 9).
+- The v2 merge commit `2950a1e` carries the owner's private Gmail as author (public repo).
+  Turn on "Keep my email addresses private" in GitHub's email settings before the next
+  merge; rewriting history is possible but needs a force push to `main`.
+- The live site can be framed by another site (GitHub Pages sends no `X-Frame-Options`, and
+  `frame-ancestors` does not work in a meta tag). Low risk while there are no accounts.
+- The Premium lock is not a security boundary (items 7 and 30). A hand-made
+  `sessionStorage` `ws-run` can even play a Premium level.
+- A hand-made `ws-run` with a wrong shape opens the error screen; closing the tab clears it.
+- Actions are pinned by major tag (`@v4`), not by commit hash.
+- `importBackup` writes unvalidated JSON into storage. It has no caller and is on the
+  delete list (item 9).
 
 ---
 

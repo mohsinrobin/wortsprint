@@ -114,7 +114,14 @@ export interface Settings {
   startList: string;
   /** Say each German word aloud when it appears. */
   speakWords: boolean;
+  /** How Premium levels and Mutproben open for a paid learner (decision 0023). */
+  levelOrder: LevelOrder;
+  /** Learning and review questions run without a countdown (decision 0024). */
+  noTimer: boolean;
 }
+
+/** "open": every Premium level and Mutprobe is open; "steps": each opens when the one before it is passed. */
+export type LevelOrder = 'open' | 'steps';
 
 export interface Profile {
   xp: number;

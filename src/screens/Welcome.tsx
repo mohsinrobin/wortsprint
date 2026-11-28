@@ -19,7 +19,8 @@ export function Welcome({ logo }: { logo: ReactNode }) {
   const starts = STARTS.filter((id) => collections.some((c) => c.id === id));
 
   const start = () => {
-    update({ onboarded: true, startList: list, dailyGoal: goal });
+    // Someone new to German starts without a countdown; it can be switched on in Settings.
+    update({ onboarded: true, startList: list, dailyGoal: goal, noTimer: list === 'a1' });
     navigate('/');
   };
 

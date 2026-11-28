@@ -34,17 +34,20 @@ export function currentStreak(days: string[], now: number, frozen: string[] = []
 export const streakOf = (p: Pick<Profile, 'practiceDays' | 'frozenDays'>, now: number) => currentStreak(p.practiceDays, now, p.frozenDays);
 
 /** Spend Jokers on the days missed since the last active day, when there are enough to cover all of them. */
-export function applyJokers(p: Profile, now: number): Profile {
-  if (!p.jokers) return p;
+export function applyJokers(profile: Profile, now: number): Profile {
+  // Clamped, so a damaged saved value (Infinity, a string) cannot loop forever at start.
+  const jokers = Math.min(JOKER_MAX, Math.max(0, Math.floor(Number(profile.jokers)) || 0));
+  const p = jokers === profile.jokers ? profile : { ...profile, jokers };
+  if (!jokers) return p;
   const active = new Set([...p.practiceDays, ...p.frozenDays]);
   const missed: string[] = [];
   let cursor = shiftDay(now, -1);
-  while (!active.has(localDay(cursor)) && missed.length <= p.jokers) {
+  while (!active.has(localDay(cursor)) && missed.length <= jokers) {
     missed.push(localDay(cursor));
     cursor = shiftDay(cursor, -1);
   }
-  if (!missed.length || missed.length > p.jokers) return p;
-  return { ...p, jokers: p.jokers - missed.length, frozenDays: [...p.frozenDays, ...missed].slice(-DAY_HISTORY) };
+  if (!missed.length || missed.length > jokers) return p;
+  return { ...p, jokers: jokers - missed.length, frozenDays: [...p.frozenDays, ...missed].slice(-DAY_HISTORY) };
 }
 
 /** Book a finished session into the day log: the practice day, its XP, Jokers spent and earned. */

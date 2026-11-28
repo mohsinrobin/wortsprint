@@ -4,3 +4,6 @@ dist
 *.log
 *.tsbuildinfo
 .claude/settings.local.json
+# Dummy payment server key and the local build settings it writes (decision 0022)
+.pay/
+.env.local

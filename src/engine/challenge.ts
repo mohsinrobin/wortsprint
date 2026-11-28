@@ -1,7 +1,7 @@
 // Mutprobe: 50 fixed hard-mode tests across all bundled lists. No learning
 // step, no hints, hard timers; three mistakes end the run.
 import data from '../data/challenges.json';
-import type { WordProgress } from '../types';
+import type { LevelOrder, WordProgress } from '../types';
 import { memoryState } from './srs';
 
 export const LIVES = 3;
@@ -33,13 +33,26 @@ export const FREE_CHALLENGES = 5;
 
 export const challengeNeedsPremium = (index: number, paid: boolean) => !paid && index >= FREE_CHALLENGES;
 
-export function isChallengeUnlocked(index: number, results: Record<string, ChallengeResult>, paid: boolean): boolean {
+/** Like levels: open for a paid learner, or in "steps" order once the Mutprobe before is passed (decision 0023). */
+export function isChallengeUnlocked(index: number, results: Record<string, ChallengeResult>, paid: boolean, order: LevelOrder): boolean {
   if (index < FREE_CHALLENGES) return true;
   if (!paid) return false;
-  return Array.from({ length: index }, (_, i) => results[i]?.passed).every(Boolean);
+  return order === 'open' || !!results[index - 1]?.passed;
 }
 
 /** Collection ids in the order they appear, e.g. ['a1', 'a2']. */
+/** The open, not yet passed Mutprobe whose words the learner knows best (ties: the lower number). */
+export function bestChallenge(results: Record<string, ChallengeResult>, progress: Record<string, WordProgress>, paid: boolean, order: LevelOrder): number | null {
+  let best: number | null = null;
+  let bestReady = -1;
+  CHALLENGES.forEach((ids, i) => {
+    if (results[i]?.passed || !isChallengeUnlocked(i, results, paid, order)) return;
+    const r = readiness(ids, progress);
+    if (r > bestReady) [best, bestReady] = [i, r];
+  });
+  return best;
+}
+
 export function challengeTiers(ids: string[]): string[] {
   return [...new Set(ids.map((id) => id.slice(0, id.indexOf('-'))))];
 }

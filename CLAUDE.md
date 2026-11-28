@@ -27,6 +27,7 @@ npm run build        # tsc -b && vite build -> dist/ (also writes dist/sw.js)
 npm run preview      # serve dist/ on :4173 (launch config "wortsprint-preview"); the service worker only runs here
 npm run data         # data/raw + data/situations -> public/collections/*.json
 npm run challenges   # public/collections -> src/data/challenges.json (run after `data`)
+npm run pay          # dummy payment server on :4180 for local tests (launch config "pay-server")
 node scripts/check-situations.mjs a1-1   # validate one situation chunk
 ```
 
@@ -81,7 +82,9 @@ src/data/                parse.ts (list parser, also used by scripts), challenge
   reads own keys only.
 - **No third-party requests at runtime.** Fonts are bundled and there is no analytics. The
   Privacy page (`src/screens/Legal.tsx`) promises this, so a change that adds a network call
-  also updates that page and `PRIVACY_UPDATED` in `src/lib/legal.ts`.
+  also updates that page and `PRIVACY_UPDATED` in `src/lib/legal.ts`. The built page carries a
+  Content-Security-Policy (`contentSecurityPolicy()` in `vite.config.ts`) that blocks any other
+  host and any inline script except the theme script, by hash; a new host must be added there.
 - **Public contact details** come from `src/lib/legal.ts` (name and public email). The
   owner's home address and account email stay out of the repo and the site.
 - **Style:** no linter or formatter is installed. Match the surrounding code: 2 spaces,
@@ -103,9 +106,12 @@ src/data/                parse.ts (list parser, also used by scripts), challenge
    `npm run challenges`, and commit the results. CI does not regenerate or check them.
 4. **The language is forced to English** on every start (`src/store/useStore.ts:207`).
    Bengali strings and templates exist but are unreachable.
-5. **Premium is a stub.** `usePaid()` in `src/lib/premium.ts` always returns `false`. Levels
-   1 to 5 of each list and Mutprobe 1 to 5 are free; everything else shows "coming soon".
+5. **Premium can only be bought in a local test build.** `npm run pay` starts a dummy
+   payment server that writes `.env.local`; a build with that file has a checkout and
+   checks a signed licence (`src/lib/license.ts`, decision 0022). The live build has no
+   `.env.local`, so there everyone is free: levels 1 to 5 of each list and Mutprobe 1 to 5.
    All words are still downloaded to every browser.
+   A paid learner picks the level order, open or step by step (decision 0023).
 6. **Mutprobe ignores the learner's settings**: Hard timers, strict typo tolerance, no hint
    (`src/play/SessionRunner.tsx:97`, `:186`).
 7. **Learning state is saved at once; settings are debounced** and flushed when the page is

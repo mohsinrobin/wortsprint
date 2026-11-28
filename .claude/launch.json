@@ -26,6 +26,15 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "pay-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "pay"
+      ],
+      "port": 4180
     }
   ]
 }

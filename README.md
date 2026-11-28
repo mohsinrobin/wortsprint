@@ -38,7 +38,9 @@ progress are stored on the learner's own device.
   each with light and dark mode.
 
 Levels 1 to 5 of every list and Mutprobe 1 to 5 are free and open in any order. The rest is
-marked Premium, which is not on sale yet; `#/premium` shows what it will include.
+marked Premium, which is not on sale yet; `#/premium` shows what it will include. For local
+tests, `npm run pay` starts a dummy payment server; a build made after it has a checkout
+(test card 4242 4242 4242 4242, see docs/decisions/0022).
 
 ## Run it
 

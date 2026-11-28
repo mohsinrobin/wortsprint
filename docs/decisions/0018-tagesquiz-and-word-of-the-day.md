@@ -16,6 +16,7 @@ to a friend was a passed Mutprobe.
   "meaning to German". The words are picked from the date, so everyone gets the same quiz
   in the same order.
 - The words come from the free levels of A1, A2 and B1 (nouns, verbs, adjectives, adverbs).
+- Since decision 0024 the ten words are 4 from A1, then 3 from A2, then 3 from B1, easiest first.
 - The first run of a day is scored and stored. Later runs are practice.
 - The result is a row of ticks and crosses. It is shared as coloured squares with the date
   and the score, without the answers.

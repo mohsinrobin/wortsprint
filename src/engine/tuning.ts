@@ -16,3 +16,5 @@ export const DAY_HISTORY = 400;
 
 /** Questions in the Tagesquiz. */
 export const QUIZ_SIZE = 10;
+/** Tagesquiz words per list, asked in this order: A1, A2, B1 (easiest first, decision 0024). */
+export const QUIZ_MIX = [4, 3, 3];

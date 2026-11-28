@@ -42,14 +42,36 @@ export function LevelView({ collectionId, index }: { collectionId: string; index
       </div>
     );
   }
-  if (!isLevelUnlocked(levels, index, levelProgress, paid)) {
+  if (!isLevelUnlocked(levels, index, levelProgress, paid, settings.levelOrder)) {
+    const prev = levels[index - 1];
     return (
       <div>
         <PageHeader title={`${t('level')} ${index + 1}`} back={back} />
-        <Empty>
-          <Lock size={20} weight="bold" className="mx-auto mb-2" />
-          {t('locked')}
-        </Empty>
+        {prev ? (
+          <div className="card mx-auto max-w-md p-6 text-center">
+            <Lock size={32} weight="bold" className="mx-auto text-pencil" aria-hidden />
+            <h2 className="mt-3 text-xl font-semibold">{t('lockedLevelReason', { n: index })}</h2>
+            <p className="mt-2 text-[15px] text-pencil">{t('testOutNote')}</p>
+            <button
+              className="btn-primary mt-5 w-full"
+              onClick={() => {
+                startPlay(stagePlay(prev, 'boss', collection.name, settings.uiLang));
+                navigate('/play');
+              }}
+            >
+              {t('testOut', { n: index })}
+            </button>
+            <p className="mt-5 text-sm text-pencil">{t('lockedOrderHint')}</p>
+            <button className="btn-ghost mt-2 w-full" onClick={() => navigate('/settings')}>
+              {t('navSettings')}
+            </button>
+          </div>
+        ) : (
+          <Empty>
+            <Lock size={20} weight="bold" className="mx-auto mb-2" />
+            {t('locked')}
+          </Empty>
+        )}
       </div>
     );
   }

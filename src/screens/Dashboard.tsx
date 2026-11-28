@@ -49,10 +49,12 @@ export function Dashboard() {
   const ov = useMemo(() => overview(all, progress, now), [all, progress, now]);
   const byCollection = useMemo(() => collections.map((c) => ({ c, name: c.name, levels: buildLevels(c.id, words[c.id] ?? []) })), [collections, words]);
   const totalLevels = byCollection.reduce((n, x) => n + x.levels.length, 0);
-  const target = continueTarget(byCollection, levels, paid, settings.startList);
+  const target = continueTarget(byCollection, levels, paid, settings.levelOrder, settings.startList);
   const review = useMemo(() => selectReview(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);
   const dueOnly = review.filter((w) => progress[w.id]?.due && progress[w.id].due <= now).length;
-  const weak = useMemo(() => selectWeak(all, progress, now, settings.reviewSize), [all, progress, now, settings.reviewSize]);
+  // One meaning of "weak" everywhere on Home: the words Weak Words Training would pick.
+  const weakAll = useMemo(() => selectWeak(all, progress, now, Infinity), [all, progress, now]);
+  const weak = weakAll.slice(0, settings.reviewSize);
   const learnedWords = useMemo(() => {
     const scope = settings.practiceScope === 'selected' && settings.selectedLevels.length ? new Set(settings.selectedLevels) : null;
     const out: Word[] = [];
@@ -119,11 +121,11 @@ export function Dashboard() {
                 count={review.length}
                 tone="text-blue"
                 // The number is this session's size; more due words wait for the next one.
-                note={ov.due > review.length ? t('dueTotal', { n: ov.due }) : dueOnly < review.length ? `${review.length - dueOnly} ${t('weakWords').toLowerCase()}` : undefined}
+                note={ov.due > review.length ? t('moreAfterRound', { n: ov.due - review.length }) : dueOnly < review.length ? t('reviewPlusWeak', { due: dueOnly, n: review.length - dueOnly }) : undefined}
                 onClick={() => play(ladderPlay(t('dailyReview'), review))}
               />
             )}
-            {weak.length > 0 && <ModeRow icon={<Crosshair size={22} weight="bold" />} title={t('weakTraining')} desc={t('weakTrainingDesc')} count={weak.length} tone="text-pen" onClick={() => play(ladderPlay(t('weakTraining'), weak))} />}
+            {weak.length > 0 && <ModeRow icon={<Crosshair size={22} weight="bold" />} title={t('weakTraining')} desc={t('weakTrainingDesc')} count={weak.length} note={weakAll.length > weak.length ? t('moreAfterRound', { n: weakAll.length - weak.length }) : undefined} tone="text-pen" onClick={() => play(ladderPlay(t('weakTraining'), weak))} />}
             {learnedWords.length > 0 && <ModeRow icon={<Stack size={22} weight="bold" />} title={t('customPractice')} desc={t('customPracticeDesc')} count={Math.min(learnedWords.length, settings.reviewSize)} tone="text-ink" onClick={() => play(ladderPlay(t('customPractice'), customWords()))} />}
           </ul>
         ) : (
@@ -238,7 +240,7 @@ export function Dashboard() {
               <Row label={t('totalLevels')} value={totalLevels} />
               <Row label={t('learned')} value={ov.learned} />
               <Row label={t('mastered')} value={ov.mastered} />
-              <Row label={t('weakWords')} value={ov.weak} warn={ov.weak > 0} />
+              <Row label={t('weakWords')} value={weakAll.length} warn={weakAll.length > 0} />
               <Row label={t('dueReview')} value={ov.due} />
               <Row label={t('streak')} value={streak} />
               <Row label={t('avgSpeed')} value={ov.avgMs ? `${(ov.avgMs / 1000).toFixed(1)}s` : '—'} />

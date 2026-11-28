@@ -5,10 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Only the deploy job may publish; the build job runs npm packages and gets read access only.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -33,6 +32,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -32,5 +32,8 @@ from an open request; the owner has not confirmed the details or merged it).
 | [0019](0019-welcome-screen.md) | New learners answer two questions before Level 1 | Awaiting review |
 | [0020](0020-premium-page-and-mail-contact.md) | A Premium page without a price, and contact by mail draft | Awaiting review |
 | [0021](0021-demo-mode.md) | "?demo" opens the app with a month of sample progress | Awaiting review |
+| [0022](0022-dummy-payment-signed-licence.md) | A dummy payment with a signed licence, for local testing only | Awaiting review |
+| [0023](0023-level-order-for-premium.md) | Paid learners choose the level order: open or step by step | Awaiting review |
+| [0024](0024-smoother-first-days.md) | Clear prices, an optional timer, and results that say what to do next | Awaiting review |
 
 To add one: copy the layout of an existing file, use the next number, add a row here.

@@ -11,6 +11,7 @@ import { applyJokers, localDay, logSession, newBadges, overview, streakOf } from
 import { DEFAULT_DAILY_GOAL } from '../engine/tuning';
 import { quizMarks } from '../engine/daily';
 import { challengePassed, type ChallengeResult } from '../engine/challenge';
+import { loadPremium } from '../lib/premium';
 
 export const DEFAULT_SETTINGS: Settings = {
   uiLang: 'en',
@@ -29,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   startList: 'a1',
   speakWords: false,
+  levelOrder: 'open',
+  noTimer: false,
 };
 
 const EMPTY_PROFILE: Profile = {
@@ -190,7 +193,8 @@ export const useStore = create<State>((set, get) => {
     play: null,
 
     async init() {
-      const snap = await db.loadSnapshot();
+      // The licence is read alongside, so no screen first shows Premium levels as locked.
+      const [snap] = await Promise.all([db.loadSnapshot(), loadPremium()]);
       let collections = snap.collections ?? [];
       const words = snap.words;
       const versions = { ...(snap.bundleVersions ?? {}) };
