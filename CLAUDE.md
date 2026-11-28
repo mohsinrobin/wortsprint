@@ -12,6 +12,8 @@ Pages). Testers' progress is stored in their browser for that origin.
 - Work on a branch or worktree. Merge to `main` only after `npm test` and `npm run build`
   pass and the change was checked in the browser.
 - Ask the owner before merging or pushing to `main`.
+- Released versions are tags (`v1`, `v2`). `scripts/switch-version.sh <tag>` puts one live
+  and is the rollback; read `docs/RELEASES.md` before releasing or rolling back.
 - Keep the repo name, the Pages URL and the IndexedDB name (`wortsprint`, `src/store/db.ts:9`)
   as they are. Changing any of them orphans every tester's progress.
 
@@ -137,6 +139,7 @@ by mail draft (decision 0020).
 - `docs/decisions/`: read the matching file before changing a rule of the game, the free
   tier, the themes, privacy text or content handling. Add a file when the owner decides
   something new.
+- `docs/RELEASES.md`: versions, how to roll back, what a switch does to testers' phones.
 - `docs/WEAKNESSES.md`: read before starting a bug fix or refactor, and update it when an
   item is fixed or a new one is found.
 - `DESIGN.md`: read before any visual change.
