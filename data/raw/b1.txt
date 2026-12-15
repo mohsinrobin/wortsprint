@@ -25,7 +25,7 @@ Anbieter, der — supplier, provider, vendor
 Änderung, die — change, modification, alteration, amendment
 Angabe, die — information, indication, statement, specification
 Angehörige, der — member, relative
-Anlage, die — plant, facility, system, complex, investment
+Anlage, die — facility, installation, plant, system, investment, enclosure
 Anleitung, die — instruction, directions, guidance, manual, tutorial
 Annonce, die — advertisement, ad(vert)
 Anspruch, der — claim, entitlement
@@ -44,16 +44,16 @@ Asyl, das — asylum
 Atem, der — breath, breathing
 Aufenthalt, der — stay, residence
 Aufforderung, die — demand, order, request, invitation
-Aufnahme, die — reception, recording, snapshot
+Aufnahme, die — recording, snapshot, admission, reception
 Auftrag, der — order, mission, job, assignment
 Auftritt, der — appearance, performance, gig
 Augenblick, der — moment, instant
 Ausdruck, der — term, phrase, expression, print, printout
 Ausfahrt, die — exit
-Ausgabe, die — distribution, edition, expenses
+Ausgabe, die — edition, issue, expenses, distribution
 Aushilfe, die — temp, temporary help, temporary job
 Ausnahme, die — exception
-Aussicht, die — prospect, view
+Aussicht, die — view, prospect, outlook
 Aussprache, die — pronunciation, discussion
 Auswahl, die — choice, selection
 Badewanne, die — bathtub, bath, tub
@@ -73,7 +73,7 @@ Bedienungsanleitung, die — operating instructions, instruction manual, user ma
 Bedingung, die — condition, term, stipulation
 Beginn, der — beginning, start, commencement, inception
 Begründung, die — explanation, justification
-Behörde, die — department, authority, authorities
+Behörde, die — authority, authorities, agency, public office
 Beitrag, der — contribution, input, article, post, fee
 Beleg, der — receipt, voucher, proof, evidence
 Benzin, das — petrol, gas(oline)
@@ -108,7 +108,7 @@ Breite, die — width, breadth, latitude
 Bremse, die — brake
 Briefkasten, der — letter box, mailbox, postbox, pillar box
 Brieftasche, die — wallet
-Briefträger, der — postman, postwoman, mail carrier
+Briefträger, der — postman, mailman, mail carrier
 Briefumschlag, der — envelope
 Broschüre, die — brochure
 Brust, die — breast, chest
@@ -122,16 +122,16 @@ Chance, die — chance, opportunity
 Couch, die — couch, sofa
 Dach, das — roof
 Darstellung, die — presentation, description
-Daten, die — data
+Daten, die — data (plural)
 Dauer, die — length of time, duration
-Decke, die — ceiling, blanket, cover, mantle
+Decke, die — ceiling, blanket, cover
 Denkmal, das — monument, memorial, statue
 Dessert, das — dessert
 Detail, das — detail
 Dialekt, der — dialect
 Dialog, der — dialog, dialogue
 Diät, die — diet
-Dieb, der — thief, burglar
+Dieb, der — thief
 Dienst, der — service, duty
 Diplom, das — degree, certificate, diploma
 Diskussion, die — discussion, debate
@@ -166,12 +166,12 @@ Einwohner, der — inhabitant
 Einzahlung, die — deposit, payment
 Einzelheit, die — detail
 Einzelkind, das — only child
-Eisenbahn, die — train, rail, railway, railroad
+Eisenbahn, die — railway, railroad, rail, train line
 Elefant, der — elephant
 Empfang, der — reception
 Empfehlung, die — recommendation
 Energie, die — energy, power
-Ente, die — duck, canard
+Ente, die — duck
 Entfernung, die — distance
 Entlassung, die — dismissal, discharge, release
 Entscheidung, die — decision
@@ -222,7 +222,7 @@ Fleck, der — stain, spot, speckle
 Flöte, die — flute, pipe
 Flucht, die — flight, escape
 Flur, der — hall, hallway, corridor
-Flüssigkeit, die — liquid, fluid, liquidity, fluency
+Flüssigkeit, die — liquid, fluid
 Folge, die — result, consequence, episode, sequence
 Folie, die — foil, film, slide
 Forderung, die — demand, claim, call
@@ -240,7 +240,7 @@ Fremdsprache, die — foreign language
 Freude, die — joy, pleasure, delight
 Freundschaft, die — friendship
 Frieden, der — peace
-Frist, die — time period, deadline
+Frist, die — deadline, time limit, time period
 Frisur, die — hairstyle, hairdo
 Frucht, die — fruit
 Fundbüro, das — lost property office, lost-and-found office
@@ -285,7 +285,7 @@ Gesellschaft, die — society, company
 Gesetz, das — law
 Gewalt, die — violence, force, power, control, authority
 Gewerkschaft, die — trade union
-Gewinn, der — profit, gain, earnings, prize, earnings
+Gewinn, der — profit, gain, prize, winnings, earnings
 Gewissen, das — conscience
 Gewohnheit, die — habit
 Gewürz, das — spice, herb
@@ -312,13 +312,13 @@ Halt, der — stop, halt, support, hold, grip
 Hammer, der — hammer
 Handel, der — trade, trading, deal, commerce
 Händler, der — trader, dealer, retailer, merchant, distributor
-Hase, der — rabbit, hare
+Hase, der — hare, rabbit
 Haupt-, der — main
 Hauptbahnhof, der — main station, central station
 Hausmeister, der — caretaker, janitor
 Haustier, das — pet, domestic animal
 Haut, die — skin
-Heim, das — home, asylum
+Heim, das — home, care home, institution
 Heimweh, das — homesickness
 Held, der — hero
 Heldin, die — heroine
@@ -478,7 +478,7 @@ Mauer, die — wall
 Maus, die — mouse
 Medien, die — media
 Medizin, die — medicine
-Mehl, das — flour, meal, powder
+Mehl, das — flour
 Mehrheit, die — majority
 Mehrwertsteuer, die — VAT, value added tax
 Meister, der — master, champion, foreman
@@ -556,7 +556,7 @@ Patient, der — patient
 Pech, das — bad luck, pitch, misfortune
 Pension, die — guest house, pension
 Personal, das — staff, personnel
-Personalie, die — personal data, personal details
+Personalie, die — personal data (plural), personal details (plural)
 Pfanne, die — (frying) pan
 Pfeffer, der — pepper
 Pfingsten, das — Whitsun, Pentecost
@@ -619,7 +619,7 @@ Reservierung, die — reservation
 Respekt, der — respect
 Richter, der — judge
 Richtung, die — direction
-Risiko, das — risk, chance
+Risiko, das — risk
 Rolle, die — roll, role
 Roman, der — novel
 Rückfahrt, die — return journey, return trip, way back
@@ -641,9 +641,9 @@ Schaden, der — damage, harm
 Schaf, das — sheep
 Schatten, der — shadow, shade
 Schaufenster, das — shop window, display window
-Scheibe, die — disc, slice, pane
+Scheibe, die — slice, pane, disc
 Scheidung, die — divorce
-Schein, der — light, appearance, bill, banknote, certificate
+Schein, der — banknote, appearance, certificate, light
 Schildkröte, die — turtle, tortoise
 Schlaf, der — sleep
 Schlange, die — snake, serpent, line, queue
@@ -657,7 +657,7 @@ Schreiben, das — letter, writing
 Schrift, die — script, writing, font
 Schriftsteller, der — writer, author
 Schritt, der — step
-Schularbeit, die — (class) test, homework
+Schularbeit, die — (class) test
 Schuld, die — guilt, debt, fault
 Schulden, die — debt, debts, liabilities
 Schulter, die — shoulder
@@ -678,7 +678,7 @@ Semmel, die — roll, bun
 Sender, der — transmitter, sender, station, channel
 Senior, der — senior citizen
 Serie, die — series
-Sessel, der — chair, armchair
+Sessel, der — armchair, easy chair
 Sicherheit, die — security, safety, certainty
 Sieg, der — victory, win
 Sieger, der — winner, victor
@@ -714,7 +714,7 @@ Stau, der — traffic jam, congestion
 Staub, der — dust
 Steckdose, die — socket, outlet, power socket, power outlet
 Stecker, der — plug, connector, jack
-Stein, der — rock, stone
+Stein, der — stone, rock
 Stempel, der — stamp
 Stern, der — star
 Steuer, die — tax
@@ -749,7 +749,7 @@ Tabelle, die — table, chart
 Tagesablauf, der — daily routine
 Tal, das — valley
 Talent, das — talent
-Tankstelle, die — gas station, petrol station, filling station, gas station
+Tankstelle, die — gas station, petrol station, filling station
 Tanz, der — dance
 Taschentuch, das — tissue, handkerchief, kleenex®
 Tastatur, die — keyboard
@@ -767,7 +767,7 @@ Teilzeit, die — part-time
 Temperatur, die — temperature
 Tempo, das — pace, speed, Kleenex, tissue
 Teppich, der — carpet, rug
-Terminkalender, der — calendar, diary, planner, timetable, datebook
+Terminkalender, der — calendar, planner, diary, datebook
 Terrasse, die — terrace, patio
 Textaufbau, der — text structure
 Theorie, die — theory
@@ -799,7 +799,7 @@ U-Bahn, die — underground, tube, subway, metro
 Übersetzer, der — translator
 Überstunde, die — overtime, hour of overtime, extra hour
 Überweisung, die — transfer, remittance, referral
-Überzeugung, die — conviction, persuasion
+Überzeugung, die — conviction, belief
 Übung, die — exercise, practice, drill, tutorial, training
 Ufer, das — shore, bank, waterfront, waterside
 Umfrage, die — survey, poll
@@ -813,7 +813,7 @@ Unglück, das — disaster, bad luck, misfortune, accident, tragedy
 Uniform, die — uniform
 Unterhaltung, die — entertainment, conversation, chat
 Unterlagen, die — documents, papers, records, files
-Unternehmer, der — employer, entrepreneur
+Unternehmer, der — entrepreneur, employer, businessman
 Unterstützung, die — support
 Untersuchung, die — examination, investigation, enquiry
 Urkunde, die — certificate, deed, document
@@ -837,7 +837,7 @@ Verletzung, die — injury, violation, infringement
 Verlierer, der — loser
 Verlust, der — loss
 Vermietung, die — renting, rental
-Vermittlung, die — negotiation, mediation, arranging, agency
+Vermittlung, die — mediation, arranging, agency, switchboard
 Versammlung, die — meeting, gathering, assembly
 Versichertenkarte, die — health insurance card
 Versicherung, die — insurance, assurance
@@ -847,7 +847,7 @@ Vertrauen, das — trust, confidence, faith
 Vertreter, der — representative
 Vertretung, die — replacement, substitute, representation
 Verwaltung, die — administration, management
-Verzeihung, die — forgiveness, pardon
+Verzeihung, die — excuse me, pardon, forgiveness
 Video, das — video
 Virus, der — virus
 Visitenkarte, die — business card, calling card
@@ -858,7 +858,7 @@ Voraussetzung, die — prerequisite, condition, precondition, requirement
 Vorbereitung, die — preparation
 Vorfahrt, die — right of way, priority
 Vorort, der — suburb
-Vorschrift, die — instruction, regulation
+Vorschrift, die — regulation, rule, instruction
 Vorspeise, die — starter, appetizer
 Vorstellung, die — idea, introduction, performance, show
 Vorstellungsgespräch, das — (job) interview
@@ -899,7 +899,7 @@ Zahlung, die — payment
 Zahnbürste, die — toothbrush
 Zahncreme, die — toothpaste
 Zahnpasta, die — toothpaste
-Zange, die — pliers, pincer, forceps
+Zange, die — pliers, pincers, tongs, forceps
 Zeichen, das — sign, character, symbol
 Zeichnung, die — drawing, sketch
 Zeile, die — line, row
@@ -916,7 +916,7 @@ Zuhörer, der — listener, audience (pl)
 Zukunft, die — future
 Zusammenarbeit, die — cooperation
 Zusammenhang, der — connection, context, relation, link
-Zuschauer, der — spectator
+Zuschauer, der — spectator, viewer
 Zuschlag, der — surcharge, supplementary charge, supplement
 Zustand, der — condition, state
 Zustimmung, die — approval, consent, agreement, assent
@@ -934,7 +934,7 @@ B1 Adjectives
 
 abhängig — dependent, addicted
 absolut — absolute, complete
-abwesend — absent/ly
+abwesend — absent
 ähnlich — similar
 allgemein — general
 alltäglich — daily, usual, ordinary
@@ -1065,7 +1065,7 @@ nahe, nah — near, nearby, close
 national — national
 negativ — negative
 neugierig — curious
-niedrig — low, base
+niedrig — low
 nördlich — north, northern
 nötig — necessary
 obere, oberer, oberes — upper
@@ -1091,7 +1091,7 @@ privat — private
 realistisch — realistic
 rechter, rechte, rechtes — right
 rechtlich — legal
-rechtzeitig — punctual, in time, in good time, on time, timely
+rechtzeitig — in time, on time, in good time, timely
 regelmäßig — regular
 regional — regional
 reif — ripe, mature
@@ -1099,7 +1099,7 @@ rein — pure, clear, clean, mere, sheer
 relativ — relative
 riesig — enormous, huge, giant
 roh — raw, rough, crude
-salzig — salty, salted, savoury, savory
+salzig — salty, salted
 satt — full, rich, lush, replete, saturated
 schick — chic, fashionable, stylish
 schief — crooked, not straight
@@ -1124,10 +1124,10 @@ ständig — constant, continuous, permanent, steady, perpetual
 statistisch — statistical
 steil — steep
 stilistisch — stylistic
-still — still, silent, quiet, calm
+still — quiet, silent, calm, still
 stolz — proud
 strafbar — punishable, liable to prosecution, criminal
-stumm — dumb, silent, mute
+stumm — mute, silent, speechless
 süchtig — addicted
 südlich — south, southern
 tatsächlich — real, actual
@@ -1184,7 +1184,7 @@ zufällig — accidental, by chance
 zugänglich — accessible, available, open, approachable
 zukünftig — future
 zusätzlich — additional, extra, further
-zuständig — appropriate, responsible
+zuständig — responsible, in charge, competent
 zuverlässig — reliable, dependable
 zweifach — double, twofold, dual
 
@@ -1321,9 +1321,9 @@ angeben — to specify, to indicate, to state, to declare, to show off
 anhaben — to wear, to be wearing, to have on
 ankündigen — to announce
 annehmen — to accept, to assume, to believe
-anschaffen — to buy, to purchase, to acquire, to prostitute oneself
+anschaffen — to buy, to purchase, to acquire
 anschließen — to connect, to join
-anschnallen — to put on, to fasten (seat belt), to buckle up
+anschnallen — to fasten (seat belt), to buckle up
 ansprechen — to address, to bring sth up
 anstellen — to turn on, to employ, to hire, to line up, to queue up
 anwenden — to apply, to use
@@ -1343,7 +1343,7 @@ aufschreiben — to write down
 auftreten — to appear, to occur, to arise, to perform
 aufwachen — to wake up, to awake
 ausdrucken — to print (out)
-ausfallen — to drop out, to fall out, to be cancelled
+ausfallen — to be cancelled, to drop out, to fall out
 ausreichen — to be enough, to be sufficient, to suffice
 ausrichten — to tell, to align, to line up
 ausschließen — to exclude, to rule out, to preclude
@@ -1361,7 +1361,7 @@ behalten — to keep, to retain
 behandeln — to treat, to deal with
 behaupten — to claim
 behindern — to obstruct, to impede, to hinder, to hamper
-beißen — to bite, to sting, to clash
+beißen — to bite, to sting
 bekanntgeben — to announce, to declare
 beleidigen — to insult, to offend
 bemerken — to notice, to note
@@ -1370,7 +1370,7 @@ beobachten — to observe, to watch
 berechnen — to calculate, to charge, to compute
 beruhigen — to calm, to calm down, to soothe, to reassure
 beschädigen — to damage
-beschäftigen — to employ, to engage
+beschäftigen — to occupy, to employ, to engage
 beschließen — to decide, to resolve, to determine, to pass
 beschränken — to restrict, to limit, to confine, to curtail
 besetzen — to occupy, to fill, to man, to trim, to staff
@@ -1401,7 +1401,7 @@ einbrechen — to break in, to cave in, to collapse
 einfallen — to occur, to come to mind, to remember, to collapse, to invade
 einfügen — to fit in, to insert, to paste
 einführen — to introduce, to import, to launch
-einnehmen — to take, to occupy, to earn
+einnehmen — to take, to occupy, to take in (money)
 einrichten — to set up, to furnish
 einschalten — to switch on, to turn on, to power on
 einsetzen — to put in, to insert, to use
@@ -1451,7 +1451,7 @@ folgen — to follow
 fordern — to demand, to claim, to ask, to request, to challenge
 fördern — to promote, to support, to encourage, to foster
 fortsetzen — to continue, to resume, to pursue, to proceed
-fressen — to eat
+fressen — to eat (of animals), to devour
 frieren — to freeze, to be cold
 führen — to lead, to guide, to conduct, to manage, to wage
 funktionieren — to function, to work
@@ -1561,7 +1561,7 @@ sich erholen — to recover, to relax, to rest, to get better
 sich erkälten — to catch a cold, to catch a chill
 sich erkundigen — to inquire, to ask, to make enquiries
 (sich) ernähren — to eat, to feed, to nourish, to support
-sich irren — to be wrong, to wander
+sich irren — to be wrong, to be mistaken, to err
 sich konzentrieren — to concentrate, to focus on
 (sich) langweilen — to be bored, to bore
 sich lohnen — to be worth it, to be worthwhile
@@ -1572,7 +1572,7 @@ sich vergnügen — to amuse oneself, to enjoy oneself, to have a good time, to 
 sich verhalten — to behave, to react
 sich verlaufen — to get lost, to lose one's way
 sich weigern — to refuse
-sich wundern — to surprise, to be surprised, to wonder
+sich wundern — to be surprised, to wonder, to be astonished
 sichern — to secure, to safeguard
 siegen — to win, to be victorious, to prevail, to conquer, to triumph
 siezen — to address formally, to address in the polite form
@@ -1632,7 +1632,7 @@ verbinden — to connect, to link, to combine, to join
 verbrauchen — to use up, to consume
 verbrennen — to burn, to incinerate
 verbringen — to spend (time)
-vergrößern — to extend, to increase, to enlarge, to magnify, to expand
+vergrößern — to enlarge, to increase, to magnify, to expand, to extend
 verhaften — to arrest, to detain
 verhindern — to prevent, to avert, to inhibit, to prohibit
 verlangen — to request, to demand, to require, to ask for

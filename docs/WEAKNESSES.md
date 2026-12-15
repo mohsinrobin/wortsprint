@@ -167,6 +167,15 @@ erwachen, Fahrstuhl). Every list has now had one full review, and the 1,000 Mutp
 (136 more changed). Words outside the Mutprobe were read once, so a second reader would
 still find some.
 
+The word entries in `data/raw` (which feed every other question kind) were then read once
+too, on 15 December 2026: 202 of 5,894 changed (A1 37, A2 28, B1 50, Extra 87). Fixed: wrong
+senses (Schinken "bacon", Sessel "chair", Dieb "burglar"), the main sense not among the first
+two (Pass, Geschäft, Hase), senses that made opposites or other words count as right (mieten
+and vermieten both "to rent", wo and wohin both "where", besichtigen and besuchen both "to
+visit") and English typos. Brackets are stripped when senses are compared, so they cannot
+separate two words; use different words. 21 situations that tested a removed sense were
+rewritten.
+
 ### 11. Tester reports are not tracked
 
 **Evidence: process.** Settings has a "Send feedback" link since commit `89e68e5`. It opens
