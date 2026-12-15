@@ -92,6 +92,7 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
   const elapsedRef = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
+  const optionsRef = useRef<HTMLOListElement>(null);
 
   const item = currentItem(session);
   const word = item ? wordById(item.wordId) : undefined;
@@ -189,6 +190,9 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
     setInput('');
     setHint(false);
     if (question?.typed) requestAnimationFrame(() => inputRef.current?.focus());
+    // Keyboard users land on the answer list, one Tab from option a; not on the option itself,
+    // so the Enter that closed the last question cannot also answer this one.
+    else if (question?.options && window.matchMedia('(hover: hover) and (pointer: fine)').matches) requestAnimationFrame(() => optionsRef.current?.focus({ preventScroll: true }));
   }, [question]);
 
   // Optional: say the German word once it is on screen, which is the question
@@ -394,7 +398,8 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
         </div>
 
         {question.options ? (
-          <ol className="grid gap-2.5 sm:grid-cols-2">
+          <>
+          <ol ref={optionsRef} tabIndex={-1} className="grid gap-2.5 outline-none sm:grid-cols-2">
             {question.options.map((o, i) => {
               const isRight = i === question.correctIndex;
               const isChosen = feedback?.chosen === i;
@@ -419,6 +424,8 @@ export function SessionRunner({ mode, wordIds, extra, resume, onSave, onDone, on
               );
             })}
           </ol>
+          {!feedback && <p className="mt-3 hidden text-center text-sm text-pencil [@media(hover:hover)_and_(pointer:fine)]:block">{t('keyHint')}</p>}
+          </>
         ) : feedback ? (
           <div className="mx-auto w-full max-w-md text-center">
             <div className="flex items-center justify-center gap-2 border-b-2 border-line pb-1">

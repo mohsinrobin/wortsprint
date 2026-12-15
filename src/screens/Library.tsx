@@ -16,6 +16,7 @@ export function Library() {
   const words = useStore((s) => s.words);
   const progress = useStore((s) => s.progress);
   const challenges = useStore((s) => s.challenges);
+  const levelProgress = useStore((s) => s.levels);
   const passed = CHALLENGES.filter((_, i) => challenges[i]?.passed).length;
   const all = useMemo(() => Object.values(words).flat(), [words]);
 
@@ -34,6 +35,7 @@ export function Library() {
               index={i}
               words={list.length}
               levels={buildLevels(c.id, list).length}
+              passed={Object.values(levelProgress).filter((l) => l.bossPassed && l.key.startsWith(`${c.id}:`)).length}
               learned={list.filter((w) => progress[w.id]?.encounters).length}
               mastered={list.filter((w) => memoryState(progress[w.id]) === 'mastered').length}
               onOpen={() => navigate(`/c/${encodeURIComponent(c.id)}`)}

@@ -58,6 +58,7 @@ const writeJobs = process.argv.includes('--jobs');
 mkdirSync('public/collections', { recursive: true });
 if (writeJobs) mkdirSync('data/situation-jobs', { recursive: true });
 
+const renames = JSON.parse(readFileSync('data/order/renames.json', 'utf8'));
 const index = [];
 for (const c of COLLECTIONS) {
   const { entries, issues } = parseText(readFileSync(`data/raw/${c.file}`, 'utf8'));
@@ -69,13 +70,24 @@ for (const c of COLLECTIONS) {
     const n = (seen.get(id) ?? 0) + 1;
     seen.set(id, n);
     if (n > 1) id += `-${n}`;
-    return { id, ...e };
+    // A spelling fix changes the slug; the rename keeps the old id so progress stays attached.
+    return { id: renames[id] ?? id, ...e };
   });
 
+  // Word order is frozen in data/order (decision 0012): known words keep their place, new
+  // words are appended, mixed by type. shortcut: a new earlier duplicate still renumbers later
+  // "-2" ids; add it at the end of the raw file instead.
+  const orderFile = `data/order/${c.id}.json`;
+  const frozen = existsSync(orderFile) ? JSON.parse(readFileSync(orderFile, 'utf8')) : [];
+  const byId = new Map(withIds.map((w) => [w.id, w]));
+  const gone = frozen.filter((id) => !byId.has(id));
+  if (gone.length) throw new Error(`${c.id}: words in ${orderFile} are missing from data/raw (removing a word moves every later word): ${gone.slice(0, 5).join(', ')}`);
+  const known = new Set(frozen);
   const rand = mulberry32([...c.id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
   const byPos = new Map();
-  for (const w of withIds) byPos.set(w.pos, [...(byPos.get(w.pos) ?? []), w]);
-  const ordered = interleave([...byPos.values()].map((b) => shuffle(b, rand)));
+  for (const w of withIds.filter((w) => !known.has(w.id))) byPos.set(w.pos, [...(byPos.get(w.pos) ?? []), w]);
+  const ordered = [...frozen.map((id) => byId.get(id)), ...interleave([...byPos.values()].map((b) => shuffle(b, rand)))];
+  if (ordered.length > frozen.length) writeFileSync(orderFile, JSON.stringify(ordered.map((w) => w.id), null, 0).replace(/,/g, ',\n') + '\n');
 
   let situations = {};
   const sitDir = 'data/situations';

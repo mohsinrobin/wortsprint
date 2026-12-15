@@ -70,5 +70,10 @@ for (let i = 0; i < COUNT; i++) {
   challenges.push(ids);
 }
 
+// The 50 tests are stored by number on every device, so they are only rebuilt on purpose (decision 0012).
+if (fs.existsSync('src/data/challenges.json') && !process.argv.includes('--force')) {
+  console.error('src/data/challenges.json exists. Rebuilding changes all 50 Mutproben under stored results; pass --force to do it anyway.');
+  process.exit(1);
+}
 fs.writeFileSync('src/data/challenges.json', JSON.stringify({ version: 1, challenges }) + '\n');
 console.log(`wrote ${challenges.length} challenges`);

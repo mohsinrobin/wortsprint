@@ -88,7 +88,7 @@ Gesicht, das — face
 Gesundheit, die — health
 Gewitter, das — thunderstorm, storm
 Gitarre, die — guitar
-Grippe, die — influenza, flu, cold
+Grippe, die — influenza, flu
 Hals, der — neck, throat
 Hamburger, der — hamburger
 Handtuch, das — towel
@@ -492,7 +492,7 @@ freitags — (on) Fridays
 ganz — very, completely, entirely, totally, quite
 genug — enough
 getrennt — separately, apart
-her — from sth, ago, in terms of
+her — toward the speaker, hither, from sth, ago
 heraus — out
 herein, rein — in
 hin — there, towards

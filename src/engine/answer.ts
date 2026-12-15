@@ -112,8 +112,12 @@ export interface CheckOptions {
   pool?: Word[];
 }
 
-export function checkTyped(rawInput: string, word: Word, opts: CheckOptions): CheckResult {
+export function checkTyped(typed: string, word: Word, opts: CheckOptions): CheckResult {
   const expected = word.de;
+  // Brackets mark an optional part ("Disko(thek)"), so typing them gives the long form.
+  const rawInput = typed.replace(/[()]/g, '');
+  // The shown answer lists every form ("die Disco, Disko(thek)"); typing it as shown is right.
+  if (normalize(rawInput) === normalize(expected.replace(/[()]/g, ''))) return { verdict: 'correct', ok: true, expected };
   const input = splitArticle(normalize(rawInput));
   if (!input.rest) return { verdict: 'wrong', ok: false, expected };
 

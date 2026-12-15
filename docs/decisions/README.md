@@ -22,7 +22,7 @@ from an open request; the owner has not confirmed the details or merged it).
 | [0009](0009-mutprobe.md) | Mutprobe: 50 fixed hard tests, three lives, warn but never lock | Built |
 | [0010](0010-stand-in-answers-and-letter-clue.md) | Accept a fitting other word; show a letter clue when words overlap | Built |
 | [0011](0011-privacy-and-operator-details.md) | Privacy page, bundled fonts, name and public email only | Built |
-| [0012](0012-content-updates.md) | Content fixes reach existing installs without losing progress or moving words | Decided, not built |
+| [0012](0012-content-updates.md) | Content fixes reach existing installs without losing progress or moving words | Built |
 | [0013](0013-offline-install.md) | The app works fully offline and installs on Android and iPhone | Awaiting review, not tested on a phone |
 | [0014](0014-tuning-values-in-one-config.md) | All tuning values live in one commented config file | Started |
 | [0015](0015-branch-workflow.md) | Work on branches; merging to `main` deploys to testers | In force |
@@ -35,5 +35,6 @@ from an open request; the owner has not confirmed the details or merged it).
 | [0022](0022-dummy-payment-signed-licence.md) | A dummy payment with a signed licence, for local testing only | Awaiting review |
 | [0023](0023-level-order-for-premium.md) | Paid learners choose the level order: open or step by step | Awaiting review |
 | [0024](0024-smoother-first-days.md) | Clear prices, an optional timer, and results that say what to do next | Awaiting review |
+| [0025](0025-progress-file.md) | Learners can save their progress to a file and load it again | Awaiting review |
 
 To add one: copy the layout of an existing file, use the next number, add a row here.

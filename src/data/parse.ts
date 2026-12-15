@@ -132,7 +132,8 @@ export function parseText(text: string): ParseResult {
     const line = rawLine.trim();
     if (!line || /^[-=_*#\s]+$/.test(line)) return;
     const parts = splitLine(line);
-    if (!parts) {
+    // "Extra Nouns - 1403" is a section header with a word count, not a word.
+    if (!parts || (/^\d+$/.test(parts[1] ?? '') && detectPos(parts[0]))) {
       const p = detectPos(line);
       if (p) pos = p;
       else issues.push({ line: i + 1, text: line, reason: 'No separator (use "|" or "—")' });

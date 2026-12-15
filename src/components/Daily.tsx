@@ -80,7 +80,7 @@ export function QuizCard() {
               <ShareNetwork size={18} weight="bold" aria-hidden /> {copied ? t('copied') : t('shareResult')}
             </button>
             <button className="btn-ghost whitespace-nowrap !px-3" onClick={play}>
-              {t('playAgain')}
+              {t('quizPlayPractice')}
             </button>
           </div>
         </>

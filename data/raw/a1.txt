@@ -20,7 +20,7 @@ Antwort, die — answer, reply, response
 Anzeige, die — display, advertisement
 Apartment, Appartement, das — apartment, flat
 Apfel, der — apple
-Appetit, der — appitite
+Appetit, der — appetite
 April, der — April
 Arbeit, die — work, job, labour, labor, paper
 Arbeitsplatz, der — job, workplace
@@ -62,7 +62,7 @@ Bier, das — beer
 Bild, das — picture, image, painting
 Birne, die — pear
 Bitte, die — request
-Bleistift, der — pencil, pen
+Bleistift, der — pencil
 Blick, der — look, view, glance, gaze
 Blume, die — flower
 Bogen, der — bow, arc, sheet
@@ -178,7 +178,7 @@ Großeltern, pl., die — grandparents
 Großmutter, die — grandmother
 Großvater, der — grandfather, grandpa
 Gruppe, die — group
-Gruß, der — greeting, salute, saluation
+Gruß, der — greeting, salute, salutation
 Haar, das — hair
 Hähnchen, das — chicken
 Halbpension, die — half-board

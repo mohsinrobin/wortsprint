@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { useStore } from '../store/useStore';
 import { navigate } from '../lib/router';
 import { useT } from '../lib/i18n';
-import { usePaid } from '../lib/premium';
+import { useLicense, usePaid } from '../lib/premium';
 import type { ReactNode } from 'react';
-import { CalendarCheck, CaretDown, CaretRight, CheckCircle, Crosshair, Stack } from '@phosphor-icons/react';
+import { CalendarCheck, CaretDown, CaretRight, CheckCircle, Crosshair, Question, Sparkle, Stack, X } from '@phosphor-icons/react';
 import { Empty, gradeFor, ProgressBar, STATE_COLOR } from '../components/ui';
 import { Hero } from '../looks/Hero';
 import { BadgeIcon } from '../components/icons';
@@ -40,6 +40,8 @@ export function Dashboard() {
   const progress = useStore((s) => s.progress);
   const levels = useStore((s) => s.levels);
   const paid = usePaid();
+  const licensed = useLicense() !== null;
+  const updateSettings = useStore((s) => s.updateSettings);
   const profile = useStore((s) => s.profile);
   const settings = useStore((s) => s.settings);
   const startPlay = useStore((s) => s.startPlay);
@@ -108,9 +110,28 @@ export function Dashboard() {
         </Empty>
       )}
 
+      {licensed && !settings.premiumWelcomeSeen && (
+        <section className="card flex items-center gap-3 p-4">
+          <Sparkle size={22} weight="fill" className="shrink-0 text-gold" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">{t('premiumOnTitle')}</div>
+            <p className="text-sm text-pencil">{t('premiumOnBody')}</p>
+            <button className="btn-ghost mt-2 !px-3 !py-1.5" onClick={() => { updateSettings({ premiumWelcomeSeen: true }); navigate('/library'); }}>{t('premiumOnGo')}</button>
+          </div>
+          <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-pencil hover:bg-ink/5 hover:text-ink" aria-label={t('dismiss')} onClick={() => updateSettings({ premiumWelcomeSeen: true })}>
+            <X size={18} weight="bold" />
+          </button>
+        </section>
+      )}
+
       {/* Today: only what can be played right now. */}
       <section>
-        <h2 className="mb-3 text-xl font-bold">{t('today')}</h2>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold">{t('today')}</h2>
+          <button onClick={() => navigate('/help')} className="inline-flex items-center gap-1 text-sm text-pencil underline underline-offset-2 hover:text-ink">
+            <Question size={15} weight="bold" aria-hidden /> {t('helpLink')}
+          </button>
+        </div>
         {review.length || weak.length || learnedWords.length ? (
           <ul className="card divide-y divide-line">
             {review.length > 0 && (
@@ -148,7 +169,7 @@ export function Dashboard() {
       </aside>
 
       {/* Statistics, folded away so the first screen stays about what to do next. */}
-      <details className="card group overflow-hidden lg:col-span-2">
+      <details open className="card group overflow-hidden lg:col-span-2">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block text-lg font-semibold">{t('yourProgress')}</span>

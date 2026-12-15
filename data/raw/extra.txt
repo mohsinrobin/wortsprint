@@ -95,7 +95,7 @@ Arzneimittel, das — medicine, drugs
 Asien, das — Asia
 Aspekt, der — aspect
 Ass, das — ace
-Assistent, Assi, der — assistant, wizard
+Assistent, der — assistant, wizard
 Ast, der — branch, bough, limb
 Astronaut, der — astronaut
 Atmosphäre, die — atmosphere
@@ -198,7 +198,7 @@ Beschwerde, die — complaint
 Besen, der — broom, brush, broomstick
 Besitz, der — property, possession
 Besitzer, der — owner
-Besonderheit, die — characteristic, speacial feature, specific feature
+Besonderheit, die — characteristic, special feature, specific feature
 Bestand, der — stock, inventory, supply, continuance, population
 Bestandteil, der — component, part, element, ingredient
 Bestellung, die — order, reservation, cultivation
@@ -289,7 +289,7 @@ Delle, die — dent
 Demokratie, die — democracy
 Demonstrant, der — demonstrator
 Depression, die — depression
-der, die, das Erste, der — first, 1st
+Erste, der — first, 1st
 Design, das — design
 Detektiv, der — detective, investigator
 Diagnose, die — diagnosis
@@ -437,7 +437,7 @@ Format, das — format
 Formel, die — formula
 Formulierung, die — formulation, wording
 Forscher, der — researcher, explorer, scientist
-Fraktion, die — fraction, faction, parliamentary party, parliamentary group
+Fraktion, die — parliamentary group, faction, parliamentary party
 Frankreich, das — France
 Franzose, der — Frenchman
 Fräulein, das — young lady, miss
@@ -1010,7 +1010,7 @@ Schaufel, die — shovel, scoop
 Schaum, der — foam, froth
 Scheitern, das — failure
 Scherbe, die — shard
-Schicht, die — layer, class
+Schicht, die — layer, shift, class, stratum
 Schicksal, das — fate, destiny
 Schiene, die — rail, track, splint
 Schlacht, die — battle
@@ -1377,7 +1377,7 @@ Zeh, der — toe
 Zeigefinger, der — index finger, forefinger
 Zeiger, der — hand, pointer, indicator, needle, cursor
 Zeitplan, der — schedule, timetable
-Zeitraum, der — period, time period, period of time, time rage
+Zeitraum, der — period, time period, period of time
 Zeitvertreib, der — pastime
 Zelle, die — cell
 Zerstörung, die — destruction, devastation
@@ -2331,7 +2331,7 @@ einschätzen — to judge, to assess, to estimate
 einschenken — to pour
 einschlafen — to fall asleep
 einschlagen — to hammer in, to smash, to take, to follow, to choose
-einschließen — to to lock up, to surround, to include
+einschließen — to lock up, to surround, to include
 einschränken — to restrict, to limit
 einsehen — to see, to realize, to look into, to understand, to accept
 eintreffen — to arrive, to come true, to happen, to occur
@@ -2683,7 +2683,7 @@ verarbeiten — to process, to assimilate
 verbergen — to hide, to conceal, to cover
 verbleiben — to remain
 verbreiten — to spread, to disseminate, to distribute
-verdanken — to owe, to due
+verdanken — to owe, to be indebted to, to be thankful for
 verderben — to spoil, to ruin
 verdeutlichen — to clarify, to illustrate, to explain, to make sth clear
 verdoppeln — to double
@@ -2772,7 +2772,7 @@ wahrnehmen — to perceive
 wandeln — to change, to convert, to wander
 wärmen — to warm (up), to heat
 weben — to weave sth
-wehen — to blow, to flutter, to wift
+wehen — to blow, to flutter, to waft
 weisen — to point
 weitergeben — to pass, to hand on, to hand down
 weitergehen — to go on, to move on, to keep moving, to continue, to proceed

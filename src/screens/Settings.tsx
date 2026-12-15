@@ -1,5 +1,5 @@
-import { CaretDown, CaretRight, ChatCircleText, DeviceMobile, Sparkle } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { CaretDown, CaretRight, ChatCircleText, DeviceMobile, Question, Sparkle } from '@phosphor-icons/react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { QuestionKind, Settings } from '../types';
 import { useStore, DIFFICULTY_TIMERS } from '../store/useStore';
 import { useT } from '../lib/i18n';
@@ -21,11 +21,36 @@ export function SettingsScreen() {
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
   const resetProgress = useStore((s) => s.resetProgress);
+  const exportProgress = useStore((s) => s.exportProgress);
+  const importProgress = useStore((s) => s.importProgress);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileMsg, setFileMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const { pref } = useTheme();
   const look = useLook();
   const { can, install } = useInstall();
 
   const setTimer = (k: QuestionKind, v: number) => update({ timers: { ...settings.timers, [k]: Math.max(2, Math.min(60, v || DIFFICULTY_TIMERS[settings.difficulty][k])) } });
+
+  const saveFile = () => {
+    const url = URL.createObjectURL(new Blob([exportProgress()], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wortsprint-progress-${new Date().toLocaleDateString('sv')}.json`;
+    a.click();
+    // Safari starts the download after click() returns; revoking at once can cancel it.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  const loadFile = async (file: File | undefined) => {
+    if (!file) return;
+    setFileMsg(null);
+    if (!window.confirm(t('loadConfirm'))) return;
+    try {
+      await importProgress(await file.text());
+      setFileMsg({ ok: true, text: t('loadDone') });
+    } catch (e) {
+      setFileMsg({ ok: false, text: t(e instanceof Error && e.message === 'not-a-progress-file' ? 'loadBad' : 'loadFailedFile') });
+    }
+  };
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -135,11 +160,21 @@ export function SettingsScreen() {
             {t('resetProgress')}
           </button>
         </div>
+        <div className="border-t border-line pt-4">
+          <p className="text-[15px] text-pencil">{t('progressFileHelp')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn-ghost" onClick={saveFile}>{t('saveProgress')}</button>
+            <button className="btn-ghost" onClick={() => fileInput.current?.click()}>{t('loadProgress')}</button>
+            <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void loadFile(e.target.files?.[0]); e.target.value = ''; }} />
+          </div>
+          {fileMsg && <p role="status" className={`mt-3 text-[15px] font-medium ${fileMsg.ok ? 'text-ok' : 'text-pen'}`}>{fileMsg.text}</p>}
+        </div>
       </Section>
 
       <div className="card mb-8 divide-y divide-line overflow-hidden">
         {can && <LinkRow icon={<DeviceMobile size={22} weight="bold" className="text-ink" aria-hidden />} title={t('installApp')} note={t(can === 'ios' ? 'installIos' : 'installHelp')} onClick={can === 'prompt' ? install : undefined} />}
         <LinkRow icon={<Sparkle size={22} weight="fill" className="text-gold" aria-hidden />} title={t(paid ? 'planRowPaid' : 'planRow')} note={license ? t('paidUntil', { date: new Date(license.exp).toLocaleDateString(settings.uiLang, { dateStyle: 'long' }) }) : t('premiumMore')} onClick={() => navigate('/premium')} />
+        <LinkRow icon={<Question size={22} weight="bold" className="text-ink" aria-hidden />} title={t('helpLink')} note={t('helpLinkNote')} onClick={() => navigate('/help')} />
         {/* The page size goes into the mail because most reports so far were about layout on one phone. */}
         <LinkRow icon={<ChatCircleText size={22} weight="bold" className="text-blue" aria-hidden />} title={t('sendFeedback')} note={t('feedbackHelp')} href={mailto(t('feedbackSubject'), `${t('feedbackBody')}\n\n\n(${look}, ${window.innerWidth}×${window.innerHeight})`)} />
       </div>

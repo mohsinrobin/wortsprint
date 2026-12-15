@@ -118,6 +118,8 @@ export interface Settings {
   levelOrder: LevelOrder;
   /** Learning and review questions run without a countdown (decision 0024). */
   noTimer: boolean;
+  /** The one-time "Premium is on" card on Home was dismissed. */
+  premiumWelcomeSeen: boolean;
 }
 
 /** "open": every Premium level and Mutprobe is open; "steps": each opens when the one before it is passed. */

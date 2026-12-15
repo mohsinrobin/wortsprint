@@ -17,11 +17,10 @@ Nothing here was tested on a phone. When an item is fixed, delete it or move it 
 
 | # | Item | Priority | Evidence |
 |---|---|---|---|
-| 1 | Content fixes never reach existing installs; adding a word reshuffles levels | P1 | Confirmed in browser |
-| 5 | Progress can disappear and cannot be recovered | P1 | From code only |
+| 5 | Progress can disappear unless the learner saved a file | P1 | From code only |
 | 7 | Premium lock is client-side; every word is downloaded and public | P2 | Confirmed in browser |
 | 9 | Dead code the owner wants deleted | P2 | From code only |
-| 10 | Some situations are hard to understand | P2 | Owner report |
+| 10 | Some situations are hard to understand (audited 28 Nov 2026) | P3 | Owner report, agent audit |
 | 11 | Tester reports are not tracked (a feedback link now exists) | P2 | Process |
 | 12 | No ESLint or Prettier; stale `eslint-disable` comments | P2 | From code only |
 | 13 | Tuning values are scattered | P2 | From code only |
@@ -46,57 +45,6 @@ Security has its own section at the end. No serious security issue was found.
 
 ## P1
 
-### 1. Content fixes never reach existing installs; adding a word reshuffles levels
-
-**Evidence: confirmed in browser.** In a test profile, one stored word's meaning and first
-situation were changed to "STALE…" and the stored bundle version was set to an old value,
-which is exactly the state of a device that installed before a content fix. After reload
-the stale meaning and situation were still there and were shown on the Learn card, while the
-stored version had advanced to the current hash. The device now believes it is up to date
-and will never try again.
-
-Where:
-
-- `src/store/useStore.ts:108` `mergeBundledSituations` copies situations only onto stored
-  words that have none. It ignores `de`, `en`, `variants`, `article`, `pos`, changed
-  situations, new words and removed words.
-- `src/store/useStore.ts:188` marks the new version as installed after that partial merge.
-- `src/store/useStore.ts:196` refreshes a list's description but not its name, so renaming
-  "Extra Vocabulary" would not reach existing installs either.
-- `scripts/build-data.mjs:75` shuffles the whole list on every build. One added or removed
-  line in `data/raw` gives every word a new position, so a new install gets different levels
-  from an old one, and level progress (`a1:3`) means different words on different devices.
-- `scripts/build-data.mjs:66` numbers duplicate ids (`-2`) by file order, so inserting an
-  earlier duplicate renames a later word's id and detaches its progress.
-
-Intended behaviour (decision 0012): fixes arrive on the next update, progress is never
-lost, an added word never moves an existing word.
-
-Proposed approach:
-
-1. **Freeze the order in a committed file.** Add `data/order/<list>.json`, an array of word
-   ids, generated once from today's `public/collections/*.json` so current levels stay
-   exactly as they are. `build-data.mjs` then places words by that file. Ids not in the file
-   are appended at the end (they first fill the last partial level, then form new levels).
-   A removed word keeps its slot as a retired entry that play skips, so nothing shifts.
-2. **Make ids permanent.** Store the id of each raw line in the order file or next to the
-   entry, so a duplicate suffix never depends on file order.
-3. **Let the bundle win at runtime.** On a version change, replace the stored `words:<list>`
-   with the downloaded list, and refresh the collection's name and description. This is safe
-   because learners cannot edit words (decision 0007). Progress is keyed by word id and
-   level progress by level index, and both stay valid when order is append-only.
-4. **Freeze `src/data/challenges.json`.** `npm run challenges` reshuffles its pools when the
-   lists change, which would change all 50 tests under results that are stored by test
-   number. Regenerate it only on purpose.
-5. **Tests.** A store-level test with two fake bundle versions: a corrected meaning arrives,
-   `progress` is untouched, a new word lands at the end, no existing word changes level. An
-   engine test that every id in `challenges.json` exists in the bundles.
-6. **First release.** Existing testers hold the current version hash. The fix reaches them
-   when the hash changes, so ship it together with a content change or add a schema number
-   to the hash.
-
-Until this is built, treat `data/raw` and `data/situations` as frozen.
-
 ### 5. Progress can disappear and cannot be recovered
 
 **Evidence: from code only.** One related observation in the browser: after
@@ -114,6 +62,10 @@ Screen. That behaviour was not tested here.
 Since the app can be installed (item 23), one more way exists: on iPhone an app added to
 the Home Screen may get its own storage, separate from Safari. If so, a tester who installs
 it starts from zero. Not tested.
+
+Partly addressed on 28 November 2026: Settings can save progress to a file and load it
+again (decision 0025). Still lost when the learner never saved a file; accounts come with
+the SaaS backend.
 
 Not decided: whether recovery matters before accounts exist (decision 0016). Options, from
 small to large: tell the learner in Settings that progress lives on this device only; a
@@ -145,7 +97,7 @@ backend, and ship only the free levels with the app. Until then this is accepted
 
 - `src/store/useStore.ts`: `importEntries` (`:235`), `addBundled` (`:256`), `addWord`
   (`:268`), `updateWord` (`:274`), `deleteWord` (`:279`), `renameCollection` (`:290`),
-  `deleteCollection` (`:295`), `exportBackup` (`:388`), `importBackup` (`:407`), their types
+  `deleteCollection` (`:295`), their types
   (`:82` to `:88`, `:95`, `:96`), and the helpers only they use: `uid` (`:116`),
   `entryToWord` (`:120`), `keyOf` (`:130`), `setWords` (`:143`), `persist.collections`
   (`:134`), `persist.words` (`:135`).
@@ -191,7 +143,14 @@ Proposed approach:
    three situations cover different ones.
 3. Re-run `node scripts/check-situations.mjs <chunk>`, then `npm run data`.
 
-Rewritten situations reach existing installs only after item 1 is fixed.
+**Audit of 28 November 2026.** Levels 1 to 5 of every list (400 words) were reviewed in
+depth by one Sonnet agent; all other 5,495 words once by Haiku agents; every flag was
+re-checked by a Sonnet agent. 91 of 119 flags were real: 70 situations rewritten, 16
+meanings and 3 German forms fixed (`der Erste`, `der Assistent`, and the non-word
+"der Sonder-" replaced by `der Sonderzug` under the old id). Levels 6 and up had only one
+cheaper pass; some unclear scenes may remain there. Kept on purpose: "der Halsschmerz" and
+"der Ohrenschmerz" (correct, though the plural is more common). These fixes reach
+existing installs since item 1 was fixed.
 
 ### 11. Tester reports are not tracked
 
@@ -336,8 +295,8 @@ a test run, not a skipped merge.
 
 **Evidence: from code only.** `quizWords` and `wordOfDay` (`src/engine/daily.ts`) pick from
 the first 100 words of A1, A2 and B1 by `order`. While `data/raw` is frozen every install
-has the same order. After a rebuild in a new order (item 1), an old install and a new
-install get different quizzes on the same day until item 1 is fixed. Since decision 0024 the
+has the same order, and since 28 November 2026 the order is frozen in `data/order/`
+(decision 0012), so every install gets the same quiz. Since decision 0024 the
 picks are per list (`QUIZ_MIX`), so the order inside each list still matters.
 
 ### 26. Store, startup and the new screens still have no tests
@@ -374,12 +333,6 @@ the premium word lists, which are public JSON in `public/collections/`; rewritin
 JavaScript in the developer tools; copying a licence to another browser; or moving the
 device clock back to revive an expired licence. The fix belongs to the SaaS phase: accounts,
 a server that issues licences, and premium lists served only after the server checks one.
-
-### 31. A shown answer is rejected when typed exactly
-
-**Evidence: measured in the agent test of 28 November 2026.** After a wrong typed answer the
-app shows "die Disco, Disko(thek)". Typing exactly that gives "Not quite"; only "die Disco",
-"die Disko" or "die Diskothek" count. Same pattern for "der Zentimeter, cm".
 
 ### 32. Small findings from the agent tests of 28 November 2026
 
@@ -436,6 +389,8 @@ Open, low:
 
 | # | Item | Fixed in | How it was checked |
 |---|---|---|---|
+| 1 | Content fixes never reached existing installs; adding a word reshuffled levels | this branch | Order frozen in `data/order/` (build output byte-identical before and after); removing a word stops the build; a new word lands last. Browser: a profile with a stale meaning and an old version showed the fresh meaning after reload, with its progress kept. |
+| 31 | A shown answer was rejected when typed exactly | this branch | `src/data/content.test.ts` types every shown answer and form of all 5,894 words; 59 failed before the fix, none after. |
 | 2 | The last answers were lost when the app closed within half a second | `cb27431` | Browser: an answer followed by a reload 50 ms later was still there. Learning state is written at once; only settings stay debounced and are flushed when the page is hidden. |
 | 3 | A failed download on the first visit left the loading screen up forever | `cb27431` | Browser: with the four list files moved away, a first visit showed the message and "Try again"; with the files back, the button loaded all four lists. |
 | 4 | No offline support, not installable | `0ea75cf` | Desktop Chromium only, see item 23. |

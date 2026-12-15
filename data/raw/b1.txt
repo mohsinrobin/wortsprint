@@ -16,7 +16,7 @@ Aktion, die — action, campaign, promotion
 Aktivität, die — activity
 Alarm, der — alarm, alert
 Alkohol, der — alcohol
-Alltag, der — everyday life, dayly life, daily routine
+Alltag, der — everyday life, daily life, daily routine
 Alphabet, das — alphabet
 Altenheim, Altersheim, das — retirement home, old people's home
 Alternative, die — alternative
@@ -686,7 +686,7 @@ Sinn, der — sense, meaning, purpose, mind
 Situation, die — situation
 Sitz, der — seat, fit, headquarters, head office
 Socke, die — sock
-Sonder-, der — special
+Sonderzug, der — special train
 Sonderangebot, das — special offer, bargain
 Sonderpreis, der — special [reduced] price
 Sorge, die — worry, concern
@@ -1013,7 +1013,7 @@ gemütlich — comfortable, cosy, cozy, comfy
 gerecht — just, fair
 gering — low, small, slight, minor
 gesamt — whole, entire, total, overall, full
-gespannt — eager, curious, tense, excited, streched
+gespannt — eager, curious, tense, excited, stretched
 gewöhnlich — usual, common, ordinary, general, normal
 gewohnt — usual, familiar, accustomed to, used to
 glatt — smooth, even, slippery, straight
@@ -1450,7 +1450,7 @@ fließen — to flow, to run
 folgen — to follow
 fordern — to demand, to claim, to ask, to request, to challenge
 fördern — to promote, to support, to encourage, to foster
-fortsetzen — to continue, to resume, to persue, to proceed
+fortsetzen — to continue, to resume, to pursue, to proceed
 fressen — to eat
 frieren — to freeze, to be cold
 führen — to lead, to guide, to conduct, to manage, to wage
@@ -1563,7 +1563,7 @@ sich erkundigen — to inquire, to ask, to make enquiries
 (sich) ernähren — to eat, to feed, to nourish, to support
 sich irren — to be wrong, to wander
 sich konzentrieren — to concentrate, to focus on
-(sich) langweilen — to be boring, to bore, to be bored
+(sich) langweilen — to be bored, to bore
 sich lohnen — to be worth it, to be worthwhile
 sich nähern — to approach
 sich rasieren — to shave
