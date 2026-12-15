@@ -31,6 +31,8 @@ confirmation.
 
 ## In the code
 
-`exportProgress` and `importProgress` in `src/store/useStore.ts`; damaged records in a
-loaded file are dropped by `loadSnapshot` in `src/store/db.ts` when `init()` reads them
-back. The buttons are in `src/screens/Settings.tsx`.
+`exportProgress` and `importProgress` in `src/store/useStore.ts`. A loaded file is checked
+when `init()` reads it back (`src/store/clean.ts`, used by `loadSnapshot` and `init()`):
+entries that are not objects are dropped, and a field of the wrong type (a due date of
+"soon") gets its default, so a hand-edited file cannot break Home. The buttons are in
+`src/screens/Settings.tsx`.

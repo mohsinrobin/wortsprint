@@ -4,6 +4,7 @@ import type { Collection, LevelProgress, Profile, QuestionKind, Settings, StageI
 import type { ParsedEntry } from '../data/parse';
 import { slugify } from '../data/parse';
 import * as db from '../store/db';
+import { repaired } from './clean';
 import { applyOutcome, emptyProgress, memoryState, type Outcome } from '../engine/srs';
 import { applySessionToLevel, buildLevels, checkMastery, emptyLevelProgress, evaluateBoss } from '../engine/levels';
 import type { SessionMode, SessionSummary } from '../engine/session';
@@ -245,7 +246,9 @@ export const useStore = create<State>((set, get) => {
         return { ...c, name: b.name, description: b.description };
       });
       if (renamed) await db.saveCollections(collections);
-      const settings = { ...DEFAULT_SETTINGS, ...snap.settings, timers: { ...DEFAULT_SETTINGS.timers, ...snap.settings?.timers } };
+      const settings = { ...repaired(snap.settings, DEFAULT_SETTINGS), timers: repaired(snap.settings?.timers, DEFAULT_SETTINGS.timers) };
+      // The difficulty picks a timer table; an unknown one would leave every timer empty.
+      if (!Object.prototype.hasOwnProperty.call(DIFFICULTY_TIMERS, settings.difficulty)) settings.difficulty = DEFAULT_SETTINGS.difficulty;
       // English only for now; other interface and meaning languages come later.
       settings.uiLang = 'en';
       settings.meaningLang = 'en';
@@ -262,7 +265,7 @@ export const useStore = create<State>((set, get) => {
         await Promise.all([db.saveProgress(demo.progress), db.saveLevels(demo.levels), db.saveProfile(demo.profile), db.saveChallenges(demo.challenges)]);
       }
       // A Joker covers a day missed since the last visit, before the streak is shown.
-      const saved = { ...EMPTY_PROFILE, ...snap.profile };
+      const saved = repaired(snap.profile, EMPTY_PROFILE);
       const profile = applyJokers(saved, Date.now());
       if (profile !== saved) await db.saveProfile(profile);
       set({

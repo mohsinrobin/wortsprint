@@ -363,8 +363,11 @@ found to run foreign code, reach another site, or get Premium without a valid li
   Prototype pollution through `__proto__`/`constructor` routes: none.
 - Content-Security-Policy meta tag since 28 November 2026 (`vite.config.ts`): only the app's
   own files and the hashed theme script run; requests to other hosts are blocked (measured).
-- Damaged saved data no longer locks a device out: `loadSnapshot` drops records of the wrong
-  shape, and a damaged Joker count is clamped (it used to freeze the start).
+- Damaged saved data no longer locks a device out: `loadSnapshot` drops records that are not
+  objects, and `src/store/clean.ts` gives every field of the wrong type its default (in
+  progress, levels, Mutprobe results, settings and profile). Checked on 15 December 2026 with
+  a hand-damaged progress file: before, Home crashed on every start; after, all screens open
+  and real progress is unchanged.
 - The live site makes requests to `mohsinrobin.github.io` only; it has HTTPS with HSTS and
   no payment code. `npm audit`: 0 vulnerabilities. No secrets in files or history.
 - CI: the build job has read access only; only the deploy job may publish to Pages.
