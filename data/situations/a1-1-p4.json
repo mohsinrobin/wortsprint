@@ -102,7 +102,7 @@
  "a1-pr-ihnen-2": [
   "A stranger on the street asks you for the way. You politely ask: can I help you? Which word means 'you' in the polite form, as an indirect object?",
   "The clerk says to a customer: I thank you for your patience. Which polite pronoun is used?",
-  "Your boss says to a visitor: this gift is for you. In the polite form, which word is used?"
+  "The clerk points to a coat and asks a guest: does this coat belong to ...? Which polite word means \"you\" as the indirect object?"
  ],
  "a1-n-postleitzahl": [
   "On the envelope you write the number of five digits, such as 10115, before the name of the town.",
@@ -137,7 +137,7 @@
  "a1-n-pfund": [
   "At the market you ask for a pound of cheese, an old unit of about half a kilo.",
   "In an English recipe the weight is given in lbs. Which unit is this?",
-  "The baker says that the loaf weighs one of these, between 400 and 500 grams. Which unit?"
+  "The baker says: 'This loaf weighs exactly one ..., that is 500 grams.' Which old unit of weight is that?"
  ],
  "a1-v-riechen": [
   "You walk past the bakery and notice the delicious scent of fresh bread with your nose.",
@@ -146,7 +146,7 @@
  ],
  "a1-n-preis": [
   "You look at the label on the jacket and see that it costs 80 euros. What is the amount called?",
-  "At the sports day the winner receives a gold cup. What is the cup called?",
+  "You come first in a drawing contest and receive a nice reward for winning. Which noun means this \"prize\"?",
   "A friend asks how much the ticket is. You tell him the amount you paid. Which noun?"
  ],
  "a1-n-test": [
@@ -215,9 +215,9 @@
   "The form says: please put a mark in the right box. Which verb means to mark a box with a cross?"
  ],
  "a1-n-monat": [
-  "There are twelve of these in a year, and each has about thirty days.",
+  "A year is divided into twelve parts of about thirty days. January is the first one. Which noun is the word for one such part?",
   "You pay your rent on the first day of each one of these.",
-  "The baby is only three of these old. Which unit of time?"
+  "The magazine comes out only once a ..., so you get twelve issues a year. Which noun fits the gap?"
  ],
  "a1-adj-verheiratet": [
   "The man wears a ring on his finger. He has a wife and says that he is not single.",
@@ -276,7 +276,7 @@
  ],
  "a1-n-herr": [
   "At the hotel the clerk says to a man: how can I help you? She uses a polite title for him.",
-  "On the envelope you write a polite title before the family name of a man.",
+  "A waiter greets a customer: 'Good evening, ... Schmidt, your table is ready.' Which polite word for a man goes before the family name?",
   "At the beginning of a formal letter you write: Dear ... Müller. Which word is used for a man?"
  ],
  "a1-v-zahlen": [
@@ -292,7 +292,7 @@
  "a1-pr-ihm": [
   "You give a book to your brother. You say: I give a book to ... Which word is used for 'him' as an indirect object?",
   "Your neighbour has no car this week, so on Saturday you lend your car to him. Which word means 'him' as the indirect object?",
-  "The teacher says that you should help the new pupil, and say: help ... with the homework. Which word?"
+  "The new boy in class has no book, so the teacher says: please give ... your book. Which word means \"him\" as the indirect object?"
  ],
  "a1-n-hand": [
   "You meet a business partner and put out the part of your body at the end of your arm to say hello.",
@@ -320,13 +320,13 @@
   "A friend says that he will come to your house at 7 o'clock with his car and take you to the party."
  ],
  "a1-n-achtung": [
-  "A sign on the road says: be careful, the surface is wet. What is the single word at the top?",
+  "The teacher claps her hands and calls out one word to get everybody's attention before she speaks. Which noun is it?",
   "At the station a voice says that you must stand back from the edge of the platform, with a warning word first.",
   "You show your respect for an old person, giving him the regard that he deserves. Which noun?"
  ],
  "a1-n-kuehlschrank": [
   "You put milk, cheese and butter into a big cold box in the kitchen so that they stay fresh.",
-  "The ice cream melts, because you left it on the table instead of putting it in the cold place in the kitchen.",
+  "After the party half a cake is left over. Mum says: 'Put it into the ..., so it stays fresh until tomorrow.'",
   "At the shop you buy an electric machine, which keeps food cold, together with a freezer."
  ],
  "a1-v-telefonieren": [
@@ -402,7 +402,7 @@
  "a1-n-eingang": [
   "At the entrance of the cinema there is a queue of people who wait to get in.",
   "You look for the door where you can come into the building, and the sign says: use the door at the side.",
-  "The letter of the bank arrives on Monday. The date of its arrival is written down as receipt."
+  "An online shop writes: 'We will confirm the ... of your payment as soon as the money arrives.' Which noun means 'receipt' in the sense of something arriving?"
  ],
  "a1-v-sich-kuemmern": [
   "Your neighbour is on holiday, so you give water to her plants and feed her cat. You take responsibility.",
@@ -412,7 +412,7 @@
  "a1-n-zimmer": [
   "In the hotel you get the key for a place with a bed, a window and a bathroom, number 305.",
   "The flat has a kitchen, a bathroom and three of these: a living room and two bedrooms.",
-  "A student rents a place with a bed and a desk in a shared flat. What do you call each space?"
+  "At a student dorm the clerk says: 'We have a free ... on the second floor with a bed and a desk, 300 euros a month.' Which noun fits?"
  ],
  "a1-n-ordnung": [
   "The teacher says that your desk is a mess, and that you must put everything in the right place. What is it?",
@@ -422,7 +422,7 @@
  "a1-adv-schnell": [
   "The runner crosses the finish line at high speed. Which adverb describes how he runs?",
   "The teacher says: please answer in a short time, do not wait. Which adverb?",
-  "A friend says: come soon, we do not have much time. Which adverb describes the way you should come?"
+  "You are late for the train. Your friend shouts: 'Run, we must be at the station in five minutes!' Which adverb describes how you should run?"
  ],
  "a1-n-glueckwunsch": [
   "You hear that your friend has passed the exam and you say 'well done' with a smile.",
@@ -456,7 +456,7 @@
  ],
  "a1-v-kommen": [
   "A friend phones you and asks if you will visit him this evening. You say: yes, I will be there at 8 o'clock.",
-  "The train arrives at the station at 10:15. What does it do?",
+  "A mother calls the children to the table because dinner is ready. Which verb means 'to move towards her'?",
   "The teacher says to a pupil outside: please enter the room. Which verb describes coming towards the speaker?"
  ],
  "a1-n-angebot": [
@@ -475,7 +475,7 @@
   "The teacher says that you should put the missing words into the gaps of the sentence."
  ],
  "a1-n-ergebnis": [
-  "After the exam the teacher tells you your mark. What is it?",
+  "You finish an online English test. At the end the page shows: 'Your ...: level B1.' Which noun fits?",
   "The football match is over, and the newspaper says 2:1. What do you call this?",
   "The doctor tells you the outcome of the blood test on the phone. What noun?"
  ],

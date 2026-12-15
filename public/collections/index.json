@@ -4,27 +4,27 @@
     "name": "A1 Vocabulary",
     "description": "Beginner words, level A1",
     "count": 758,
-    "version": "ae178ae315eb"
+    "version": "541f231d328e"
   },
   {
     "id": "a2",
     "name": "A2 Vocabulary",
     "description": "Elementary words, level A2",
     "count": 671,
-    "version": "133d31358a32"
+    "version": "061c5d05a33f"
   },
   {
     "id": "b1",
     "name": "B1 Vocabulary",
     "description": "Intermediate words, level B1",
     "count": 1667,
-    "version": "52a4d8023e69"
+    "version": "18b9b746932e"
   },
   {
     "id": "extra",
     "name": "Extra Vocabulary",
     "description": "More words beyond B1",
     "count": 2798,
-    "version": "ceab3789446c"
+    "version": "e4a505eeaa6c"
   }
 ]

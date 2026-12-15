@@ -152,6 +152,21 @@ cheaper pass; some unclear scenes may remain there. Kept on purpose: "der Halssc
 "der Ohrenschmerz" (correct, though the plural is more common). These fixes reach
 existing installs since item 1 was fixed.
 
+**Second review of 15 December 2026.** Levels 1 to 5 again, every situation read by one
+Sonnet agent per list against the rules now written in decision 0004, each flag checked
+by hand. 23 of 1,200 changed, mostly scenes that pointed to another word (Platz for Raum,
+müssen for sollen, Belgien for belgisch, Summe for gesamt) and five tangled ones. Then all of
+A1 levels 6 to 38 the same way: 72 of 1,974 changed, about ten of them plural or
+inflected forms the app does not accept. A2 levels 6 to 34: 80 of 1,713 changed (many plural
+scenes for singular-only nouns such as Tier, Ski, Ohr, and everyday words that beat the
+answer, such as Handy for Mobiltelefon). B1 levels 6 to 84: 224 of 4,701 changed (regional
+or formal words whose scene fits the everyday word: Semmel, Konfitüre, Ober, Kuvert; gaps
+that force a verb or adjective ending). Extra levels 6 to 140: 306 of 8,094 changed (mostly
+plural scenes and slang or literary words whose scene fit the plain word: klauen, Klo,
+erwachen, Fahrstuhl). Every list has now had one full review, and the 1,000 Mutprobe words a second, stricter one
+(136 more changed). Words outside the Mutprobe were read once, so a second reader would
+still find some.
+
 ### 11. Tester reports are not tracked
 
 **Evidence: process.** Settings has a "Send feedback" link since commit `89e68e5`. It opens
