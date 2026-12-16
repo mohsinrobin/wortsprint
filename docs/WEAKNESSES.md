@@ -176,6 +176,11 @@ visit") and English typos. Brackets are stripped when senses are compared, so th
 separate two words; use different words. 21 situations that tested a removed sense were
 rewritten.
 
+A last pass on 16 December 2026 read all 17,682 situations for logic only (false facts,
+wrong numbers, self-contradiction, a scene for an unlisted meaning, German gaps that need
+an ending): 38 changed (A1 11, A2 6, B1 10, Extra 11). Examples: Sweden placed north of
+Denmark, the Gulf of Mexico east of Florida, "Is this ... bag?" for Ihr (needs Ihre).
+
 ### 11. Tester reports are not tracked
 
 **Evidence: process.** Settings has a "Send feedback" link since commit `89e68e5`. It opens
