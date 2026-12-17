@@ -14,6 +14,7 @@ import { MutprobeDetail, MutprobeList } from './screens/Mutprobe';
 import { SettingsScreen } from './screens/Settings';
 import { PrivacyPage } from './screens/Legal';
 import { Welcome } from './screens/Welcome';
+import { HelpPage } from './screens/Help';
 import { PremiumPage } from './screens/Premium';
 import { CheckoutPage } from './screens/Checkout';
 import { Play } from './play/Play';
@@ -81,6 +82,7 @@ export default function App() {
   let screen;
   if (section === 'library') screen = <Library />;
   else if (section === 'settings') screen = <SettingsScreen />;
+  else if (section === 'help') screen = <HelpPage />;
   else if (section === 'privacy') screen = <PrivacyPage />;
   else if (section === 'premium') screen = <PremiumPage />;
   else if (section === 'checkout') screen = <CheckoutPage />;
@@ -119,7 +121,7 @@ function Logo() {
 /** The nav tab a route belongs to: sub-pages light up their parent tab. */
 function navKey(section: string) {
   if (section === 'c' || section === 'mutprobe') return 'library';
-  if (section === 'privacy' || section === 'premium' || section === 'checkout') return 'settings';
+  if (section === 'help' || section === 'privacy' || section === 'premium' || section === 'checkout') return 'settings';
   return section;
 }
 

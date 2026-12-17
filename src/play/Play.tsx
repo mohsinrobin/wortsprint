@@ -17,7 +17,7 @@ import { Ring, Stamp, Tick } from '../components/marks';
 import { SessionRunner, type RunnerResult } from './SessionRunner';
 import { summarize, type AnswerRecord, type SessionSummary } from '../engine/session';
 import { buildLevels, checkMastery, evaluateBoss, levelNeedsPremium, PASS_ACCURACY, PASS_TYPING } from '../engine/levels';
-import { memoryState } from '../engine/srs';
+import { DAY, memoryState } from '../engine/srs';
 import { fullMeaning } from '../engine/questions';
 import { challengePlay, ladderPlay, nextStage, stagePlay } from './configs';
 import { CHALLENGES, challengeNeedsPremium } from '../engine/challenge';
@@ -170,6 +170,7 @@ function LearnCard({ word, index, total, last, onNext, onBack, onQuit }: { word?
     onNext();
     return null;
   }
+  const context = word.situations?.find((s) => !s.includes('?'));
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-xl flex-col">
       <div className="flex items-center gap-3">
@@ -220,6 +221,12 @@ function LearnCard({ word, index, total, last, onNext, onBack, onQuit }: { word?
               {fullMeaning(word, lang)}
             </div>
           </div>
+        )}
+        {/* Situations are riddles; one without a question reads as plain context next to the answer. */}
+        {context && (
+          <p className="mt-4 w-full text-center text-[15px] leading-snug text-pencil">
+            <span className="font-semibold">{t('inContext')}:</span> {context}
+          </p>
         )}
       </div>
       <div className="flex gap-3 pb-2">
@@ -285,7 +292,13 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
     setShared(await shareText(config.daily ? quizShare(config.daily, marks, url) : `${t('shareText', { n: (ch ?? 0) + 1, c: summary.correct, total: config.wordIds.length })} ${url}`));
   };
 
-  const practice = summary.needsPractice.map((id) => wordById(id)).filter((w): w is Word => !!w);
+  // A missed word that later became Strong or Mastered in this run needs no practice, so the list and the badges agree.
+  const practice = summary.needsPractice.map((id) => wordById(id)).filter((w): w is Word => !!w && !['strong', 'mastered'].includes(memoryState(progress[w.id])));
+  const practiceIds = practice.map((w) => w.id);
+  const nextDue = Math.min(...practice.map((w) => progress[w.id]?.due || Infinity));
+  const dueDays = Math.ceil((nextDue - Date.now()) / DAY);
+  // A practice run on its own words that went badly: the next sensible step is a break, not the same set again.
+  const practiceRun = config.mode.type === 'ladder' && !config.stage && practice.length > 0;
 
   const go = (c: Parameters<typeof startPlay>[0]) => {
     startPlay(c);
@@ -334,7 +347,7 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
             {!quizScored && <p className="max-w-xs text-sm text-pencil">{t('quizPractice')}</p>}
           </div>
         )}
-        {boss && <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">{boss.passed ? t(nextLevelPremium ? 'bossPassedPremium' : 'bossPassed') : t('bossFailed')}</p>}
+        {boss && <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">{boss.passed ? t(nextLevelPremium ? 'bossPassedPremium' : 'bossPassed') : `${t('bossFailed')} ${t('bossFailedNote')}`}</p>}
         {isChallenge && (
           <p className="mx-auto mt-5 max-w-md text-[15px] text-pencil">
             {examPassed ? t('mutprobePassedText', { n: summary.correct, total: config.wordIds.length }) : t('mutprobeFailedText', { n: summary.answered, total: config.wordIds.length })}
@@ -397,10 +410,11 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
       )}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <WordList title={t('needPractice')} ids={summary.needsPractice} tone="red" />
+        <WordList title={t('needPractice')} ids={practiceIds} tone="red" />
         <WordList title={t('solidWords')} ids={summary.solid} tone="green" />
       </div>
 
+      {practice.length > 0 && isFinite(nextDue) && <p className="mt-5 text-center text-[15px] text-pencil">{dueDays <= 0 ? t('practiceBackNow') : t('practiceBackIn', { n: dueDays })}</p>}
       {tough && <p className="mt-7 text-center text-[15px] text-pencil">{t('toughRound')}</p>}
       <div className={`${tough ? 'mt-3' : 'mt-7'} flex flex-col gap-2 sm:flex-row sm:flex-wrap`}>
         {isChallenge && examPassed && CHALLENGES[ch + 1] && (
@@ -423,7 +437,7 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
         )}
         {!tough && nextStageButton}
         {practice.length > 0 && (
-          <button className={`${tough ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={() => go(ladderPlay(t('practiceMistakes'), practice, config.returnTo, config.levelKey))}>
+          <button className={`${tough && !practiceRun ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={() => go(ladderPlay(t('practiceMistakes'), practice, config.returnTo, config.levelKey))}>
             {t('practiceMistakes')} ({practice.length})
           </button>
         )}
@@ -432,7 +446,7 @@ function Summary({ result, onReplay }: { result: SummaryResult; onReplay: () => 
         </button>
         {/* After a weak round, moving on comes last, in the reading and tab order too. */}
         {tough && nextStageButton}
-        <button className="btn-ghost flex-1" onClick={() => navigate(config.returnTo)}>
+        <button className={`${practiceRun && tough ? 'btn-primary' : 'btn-ghost'} flex-1`} onClick={() => navigate(config.returnTo)}>
           {isChallenge ? t('backToMutprobe') : level ? t('backToLevel') : t('home')}
         </button>
       </div>
@@ -465,7 +479,7 @@ function WordList({ title, ids, tone }: { title: string; ids: string[]; tone: 'r
           if (!w) return null;
           return (
             <li key={id} className="flex items-center justify-between gap-2 py-1.5 text-[15px]">
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 break-words">
                 <GermanWord de={w.de} article={w.article} className="font-semibold" /> <span className="text-pencil">— {fullMeaning(w, lang)}</span>
               </span>
               <StateBadge state={memoryState(progress[id])} />

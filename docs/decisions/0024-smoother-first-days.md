@@ -39,6 +39,21 @@ The Tagesquiz and the Mutprobe list did not fit the learner's level.
   picks. The Daily Review row says how many more words are due after this round, or
   "N due now, plus M words you often miss".
 
+## Added on 28 November 2026 (second UX round)
+
+- New learners hear each German word spoken by default ("Say German words aloud" is on);
+  existing learners keep their saved choice.
+- A "How it works" page (`#/help`) explains levels, stages, Boss, Mutprobe, Tagesquiz,
+  XP, Combo, Jokers, Klasse, grades, articles and separable verbs. Home and Settings link
+  to it.
+- Learn cards show one situation without a question as "In context".
+- Results list only words that are still weak at the end, say when they come back, and a
+  failed weak-words run puts Back first. A failed Boss says the XP still counts.
+- Library and list pages show levels passed; passed and mastered level tiles are marked.
+- On a computer, multiple-choice shows the 1–4 / A–D keys, and focus lands on the answer
+  list (not on option a, so a held Enter cannot answer).
+- Animations follow the phone's "reduce motion" setting.
+
 ## Alternatives rejected
 
 - A Tagesquiz built from each learner's own words. Friends could no longer compare scores

@@ -26,6 +26,10 @@ and settings stay.
 
 The owner sees starting over as the need. No reason beyond that was given.
 
+## Update 28 November 2026
+
+A progress file was added after all, see 0025. Reset stays as described here.
+
 ## Not decided
 
 What happens when a learner clears site data, switches phone, or the browser evicts the

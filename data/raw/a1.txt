@@ -10,17 +10,17 @@ Alter, das — age, old age
 Anfang, der — beginning, start
 Angebot, das — offer, range, quote, supply
 Ankunft, die — arrival
-Anmeldung, die — application, registration, login, enrolment
+Anmeldung, die — registration, sign-up, login, enrolment, application
 Anrede, die — salutation, title, address
 Anruf, der — call, phone call, telephone call
 Anrufbeantworter, der — answering machine, voice mail
 Ansage, die — announcement
 Anschluss, der — connection, port
 Antwort, die — answer, reply, response
-Anzeige, die — display, advertisement
+Anzeige, die — advertisement, ad, notice, display
 Apartment, Appartement, das — apartment, flat
 Apfel, der — apple
-Appetit, der — appitite
+Appetit, der — appetite
 April, der — April
 Arbeit, die — work, job, labour, labor, paper
 Arbeitsplatz, der — job, workplace
@@ -38,7 +38,7 @@ Ausland, das — foreign countries, foreign country, abroad
 Ausländer, der — foreigner, alien
 Aussage, die — statement, testimony
 Ausweis, der — identity card, ID, pass, badge
-Auto, das — automobile, car
+Auto, das — car, automobile
 Autobahn, die — motorway, highway, freeway
 Automat, der — machine, vending machine, cash dispenser, ATM
 Baby, das — baby
@@ -55,14 +55,14 @@ Baum, der — tree
 Beamte(r), der — official, officer, civil servant
 Bein, das — leg
 Beispiel, das — example
-Bekannte, der — acquaintance, friend
+Bekannte, der — acquaintance
 Beruf, der — occupation, job, profession
 Bett, das — bed
 Bier, das — beer
 Bild, das — picture, image, painting
 Birne, die — pear
 Bitte, die — request
-Bleistift, der — pencil, pen
+Bleistift, der — pencil
 Blick, der — look, view, glance, gaze
 Blume, die — flower
 Bogen, der — bow, arc, sheet
@@ -78,7 +78,7 @@ Butter, die — butter
 Café, das — coffee house, café, coffee shop
 CD, die — CD, (compact) disc
 Cent, der — cent
-Chef, der — head, leader, boss, manager, director
+Chef, der — boss, head, manager, director, leader
 Computer, der — computer
 Dame, die — lady, queen, checkers
 Dank, der — thanks, gratitude
@@ -161,7 +161,7 @@ Geburtstag, der — birthday, date of birth
 Geld, das — money
 Gemüse, das — vegetable
 Gepäck, das — luggage, baggage
-Geschäft, das — business, deal, store, shop
+Geschäft, das — shop, store, business, deal
 Geschenk, das — gift, present
 Geschwister, das — siblings, brothers and sisters
 Gespräch, das — conversation, talk, chat
@@ -170,20 +170,20 @@ Gewicht, das — weight
 Glas, das — glass, jar
 Gleis, das — track, rail, platform
 Glück, das — luck, fortune, happiness
-Glückwunsch, der — congratulation
+Glückwunsch, der — congratulations, best wishes
 Grad, der — degree, level, extent
 Gramm, das — gram
 Größe, die — size, height
 Großeltern, pl., die — grandparents
-Großmutter, die — grandmother
+Großmutter, die — grandmother, grandma
 Großvater, der — grandfather, grandpa
 Gruppe, die — group
-Gruß, der — greeting, salute, saluation
+Gruß, der — greeting, salute, salutation
 Haar, das — hair
 Hähnchen, das — chicken
 Halbpension, die — half-board
 Halle, die — hall
-Haltestelle, die — stop, station
+Haltestelle, die — stop, bus stop, tram stop
 Hand, die — hand
 Handy, das — mobile (phone), cell phone
 Haus, das — house, home, building
@@ -193,7 +193,7 @@ Hausmann, der — house husband, househusband
 Heimat, die — home, homeland
 Herbst, der — autumn, fall
 Herd, der — cooker, stove, range
-Herr, der — man, Mr, gentleman
+Herr, der — Mr, gentleman, man, sir
 Hilfe, die — help, aid, assistance, support
 Hobby, das — hobby
 Hochzeit, die — wedding
@@ -222,7 +222,7 @@ Kino, das — cinema, movie theatre
 Kiosk, der — kiosk
 Klasse, die — class, classroom, grade
 Kleidung, die — clothes, clothing
-Koffer, der — case, suitcase
+Koffer, der — suitcase, case
 Kollege, der — colleague, workmate, associate
 Kollegin, die — colleague (female)
 Konto, das — account
@@ -231,7 +231,7 @@ Küche, die — kitchen, cuisine
 Kuchen, der — cake, pie
 Kugelschreiber, der — pen, ball pen, ballpoint pen
 Kühlschrank, der — refrigerator, fridge
-Kuli, der — ballpoint (pen)
+Kuli, der — ballpoint pen, pen, biro
 Kunde, der — customer, client
 Kundin, die — customer (female), client (female)
 Kurs, der — course, class, rate, exchange rate
@@ -239,7 +239,7 @@ Laden, der — shop, store
 Land, das — land, country, state, countryside, nation
 Lastkraftwagen, Lastwagen, Laster, LKW, der — truck, lorry
 Leben, das — life
-Lebensmittel, das — food(s), groceries
+Lebensmittel, das — groceries, food, food items
 Lehrer, der — teacher
 Lehrerin, die — teacher (female)
 Leute, die — people, folk(s)
@@ -252,7 +252,7 @@ Lösung, die — solution
 Mädchen, das — girl
 Mai, der — May
 Mann, der — man, husband
-Mannschaft, die — crew, team
+Mannschaft, die — team, crew
 März, der — March
 Maschine, die — machine, machinery
 Meer, das — sea, ocean
@@ -292,7 +292,7 @@ Papiere, die — (identity) papers, identification
 Partner, der — partner, associate
 Partnerin, die — partner (female)
 Party, die — party
-Pass, der — pass, passport
+Pass, der — passport, pass
 Pause, die — pause, break
 Pfund, das — pound, lb, lbs
 Plan, der — plan, map, schedule
@@ -327,7 +327,7 @@ Samstag, der — Saturday
 Satz, der — sentence, clause, phrase, set
 Schalter, der — counter, switch
 Schild, das — sign
-Schinken, der — ham, bacon
+Schinken, der — ham
 Schluss, der — end, conclusion, closing, finish
 Schlüssel, der — key
 Schrank, der — cabinet, cupboard, closet, wardrobe
@@ -336,7 +336,7 @@ Schule, die — school
 Schüler, der — pupil, student
 Schülerin, die — student (female), schoolgirl
 Schwester, die — sister
-Schwimmbad, das — pool, schwimming pool, schwimming bath
+Schwimmbad, das — swimming pool, pool, swimming bath
 See, der — lake
 Sehenswürdigkeit, die — sight, attraction, point of interest, place of interest
 Sekunde, die — second
@@ -361,7 +361,7 @@ Studium, das — study, studies
 Stunde, die — hour, lesson
 Süden, der — south
 Tag, der — day
-Tasche, die — pocket, bag
+Tasche, die — bag, pocket
 Taxi, das — taxi, cab
 Tee, der — tea
 Teil, der — part, piece, section, share
@@ -392,7 +392,7 @@ Viertelstunde, die — quarter of an hour
 Vormittag, der — morning
 Vorname, der — first name, given name, forename
 Vorsicht, die — caution, care, prudence
-Vorwahl, die — area code, dialling code, pre-selection, pre-election
+Vorwahl, die — area code, dialling code, pre-selection
 Wasser, das — water
 Wein, der — wine
 Welt, die — world
@@ -412,7 +412,7 @@ Zeitung, die — newspaper, paper
 Zentimeter, cm, der — centimetre, centimeter, cm
 Zigarette, die — cigarette
 Zimmer, das — room
-Zoll, der — customs duty, duty, inch
+Zoll, der — customs, duty, customs duty, inch
 Zug, der — train
 
 -----------------------------------------------
@@ -479,7 +479,7 @@ bester, beste, bestes — best
 billig — cheap
 bitter — bitter
 blau — blue
-böse — bad, mad, angry, evil
+böse — angry, evil, bad, mean
 braun — brown
 breit — wide, broad
 deutsch — German
@@ -504,7 +504,7 @@ gültig — valid
 günstig — cheap, reasonable, favourable, favorable, good
 gut — good, fine
 halb — half
-hell — light, bright
+hell — bright, light-coloured, pale
 herzlich — warm, friendly, cordial, kind
 hoch — high, tall
 international — international(ly)
@@ -565,7 +565,7 @@ allein — alone, on one's own
 also — so, therefore
 auch — also, too, as well
 auf — open, up
-bald — soon, almost
+bald — soon, shortly
 da — there, here
 daneben — beside it, next to it, besides, in addition
 dann — then, afterwards
@@ -574,7 +574,7 @@ dorthin — there
 draußen — outside
 einfach — simply, easily, just
 einmal — once, one day
-früher — in former times, in the past, early
+früher — earlier, formerly, in the past
 gerade — just, now, just now, right now
 geradeaus — straight ahead
 gern, gerne — gladly, with pleasure, enjoy (+verb), like
@@ -610,7 +610,7 @@ sehr — very (much), really, a lot, highly, greatly, extremely
 so — so, (like) that, this way, as, such
 sofort — immediately, right away, right now
 unten — down, below, at the bottom, downstairs
-viel — a lot, much, way
+viel — a lot, much, a great deal
 vielleicht — perhaps, maybe, possibly
 vor — forward(s)
 wann — when
@@ -619,7 +619,7 @@ weiter — forward, onwards, further
 wie — how, like, as, such as, what
 wo — where
 woher — where...from, from...which
-wohin — where, where...to
+wohin — where to, where...to
 zirka, circa, ca. — approximately, about
 zu — too, closed
 zurück — back
@@ -645,21 +645,21 @@ anmachen — to turn on, to light
 anmelden — to sign up, to log in, to register, to enrol, to subscribe
 anrufen — to call, to phone
 antworten — to answer, to reply, to respond
-anziehen — to dress, to get dressed, to put on, to attract, to tighten
+anziehen — to put on, to dress, to get dressed, to attract, to tighten
 arbeiten — to work
 aufhören — to stop, to cease, to end
 aufstehen — to stand up, to get up
 ausfüllen — to fill out, to fill in, to complete, to satisfy, to take up
-ausmachen — to put out, to turn off, to agree, to make up, to constitute
-aussehen — to appear, to look
+ausmachen — to turn off, to put out, to agree, to make up, to constitute
+aussehen — to look, to look like, to appear
 aussteigen — to get off, to get out, to disembark
-ausziehen — to undress, to get undressed, to take off, to move out
+ausziehen — to take off, to undress, to get undressed, to move out
 baden — to bathe, to bath, to swim
 bedeuten — to mean, to signify
 beginnen — to begin, to start, to commence
 bekommen — to get, to receive
 benutzen — to use
-besichtigen — to visit
+besichtigen — to tour, to sightsee, to view
 bestellen — to order
 besuchen — to visit, to attend
 bezahlen — to pay
@@ -701,7 +701,7 @@ glauben — to believe, to think
 gratulieren — to congratulate
 grillen — to barbecue, to have a barbecue, to grill
 haben — to have
-halten — to stop, to hold, to keep, to last
+halten — to hold, to keep, to stop, to last
 heiraten — to marry, to get married
 heißen — to be called, to mean
 helfen — to help, to aid, to assist
@@ -713,7 +713,7 @@ kennenlernen — to get to know, to meet
 klicken — to click
 kochen — to cook, to boil
 kommen — to come, to arrive
-können — to be able to, to can
+können — can, to be able to
 kosten — to cost, to taste
 kriegen — to get, to receive, to catch
 lachen — to laugh
@@ -725,13 +725,13 @@ lesen — to read
 lieben — to love
 liegen — to lie, to be located, to be situated
 machen — to do, to make
-mieten — to rent, to hire, to lease
+mieten — to rent (from), to hire, to lease
 mitbringen — to bring
 mitkommen — to come with, to come too, to come along, to keep up
 mitmachen — to participate, to join in, to take part
 mitnehmen — to take, to take along, to give a lift
-mögen — to like, to want
-müssen — to have to, to need to, to must
+mögen — to like, to be fond of
+müssen — must, to have to, to need to
 nehmen — to take, to have, to use
 öffnen — to open
 Rad fahren — to cycle, to bike, to ride a bike, to ride a bicycle
@@ -774,7 +774,7 @@ umziehen — to move, to move house, to relocate, to change, to get changed
 unterschreiben — to sign
 verdienen — to earn, to deserve, to merit
 verkaufen — to sell
-vermieten — to let, to rent, to lease
+vermieten — to rent out, to let, to lease out
 verstehen — to understand, to comprehend, to apprehend
 wandern — to hike, to migrate, to wander
 warten — to wait, to await, to maintain, to service

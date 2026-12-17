@@ -9,6 +9,7 @@ export interface CollectionCardProps {
   index: number;
   words: number;
   levels: number;
+  passed: number;
   learned: number;
   mastered: number;
   onOpen: () => void;
@@ -29,7 +30,7 @@ export function CollectionCard(p: CollectionCardProps) {
         <b className="text-ink">{p.words}</b> {t('words')}
       </span>
       <span>
-        <b className="text-ink">{p.levels}</b> {t('levels')}
+        {t('levelsPassedOf', { n: p.passed, total: p.levels })}
       </span>
       <span>
         <b className="text-ink">{p.learned}</b> {t('learned').toLowerCase()}

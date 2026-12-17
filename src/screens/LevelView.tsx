@@ -170,7 +170,7 @@ export function LevelView({ collectionId, index }: { collectionId: string; index
               <div key={w.id} className="flex items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <GermanWord de={w.de} article={w.article} className="font-semibold" />
-                  <div className="truncate text-sm text-pencil">{reveal ? fullMeaning(w, settings.meaningLang) : '•••'}</div>
+                  <div className="text-sm text-pencil">{reveal ? fullMeaning(w, settings.meaningLang) : '•••'}</div>
                 </div>
                 {p && p.encounters > 0 && (
                   <span className="hidden text-sm text-pencil sm:inline">

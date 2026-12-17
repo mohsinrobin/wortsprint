@@ -3,6 +3,9 @@
 import { createStore, get, set, del, keys } from 'idb-keyval';
 import type { Collection, LevelProgress, Profile, Settings, Word, WordProgress } from '../types';
 import type { ChallengeResult } from '../engine/challenge';
+import { CHALLENGE_TEMPLATE, soundRecords } from './clean';
+import { emptyProgress } from '../engine/srs';
+import { emptyLevelProgress } from '../engine/levels';
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 /** "?demo" opens a throwaway database that is filled with sample progress (src/store/demo.ts). */
@@ -32,16 +35,15 @@ export async function loadSnapshot(): Promise<Snapshot> {
     get<Record<string, string>>('bundleVersions', store),
     get<Record<string, ChallengeResult>>('challenges', store),
   ]);
-  // Damaged entries (null, wrong type) are dropped here, so one bad record cannot crash every start.
+  // Damaged entries (null, wrong type, a field of the wrong type) are dropped or fixed here, so one bad record cannot crash every start.
   const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-  const ownObjects = <T,>(rec: unknown) => (isObj(rec) ? (Object.fromEntries(Object.entries(rec).filter(([, v]) => isObj(v))) as Record<string, T>) : undefined);
   const lists = Array.isArray(collections) ? collections.filter((c) => isObj(c) && typeof c.id === 'string') : undefined;
   const words: Record<string, Word[]> = {};
   for (const c of lists ?? []) {
     const list = await get<Word[]>(`words:${c.id}`, store);
     words[c.id] = Array.isArray(list) ? list.filter((w) => isObj(w) && typeof w.id === 'string' && typeof w.de === 'string') : [];
   }
-  return { collections: lists, words, progress: ownObjects(progress), levels: ownObjects(levels), settings: isObj(settings) ? settings : undefined, profile: isObj(profile) ? profile : undefined, bundleVersions: isObj(bundleVersions) ? (bundleVersions as Record<string, string>) : undefined, challenges: ownObjects(challenges) };
+  return { collections: lists, words, progress: soundRecords(progress, emptyProgress('')), levels: soundRecords(levels, emptyLevelProgress('')), settings: isObj(settings) ? settings : undefined, profile: isObj(profile) ? profile : undefined, bundleVersions: isObj(bundleVersions) ? (bundleVersions as Record<string, string>) : undefined, challenges: soundRecords(challenges, CHALLENGE_TEMPLATE) };
 }
 
 export const saveCollections = (c: Collection[]) => set('collections', c, store);

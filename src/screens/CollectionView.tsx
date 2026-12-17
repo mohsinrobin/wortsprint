@@ -57,6 +57,9 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
         back={() => navigate('/library')}
         subtitle={collection.description}
       />
+      <p className="mb-3 text-[15px] text-pencil">
+        {t('levelsPassedOf', { n: levels.filter((l) => levelProgress[l.key]?.bossPassed).length, total: levels.length })} · {t('wordsLearnedOf', { n: (words ?? []).filter((w) => progress[w.id]?.encounters).length, total: words?.length ?? 0 })}
+      </p>
       <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         {(['levels', 'words'] as const).map((k) => (
           <button key={k} onClick={() => setTab(k)} className={`relative whitespace-nowrap px-1 py-1.5 text-[15px] font-semibold ${tab === k ? 'text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-blue' : 'text-pencil hover:text-ink'}`}>
@@ -94,7 +97,7 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
                 <button
                   key={l.key}
                   onClick={() => (selecting ? !premium && toggleSelected(l.key) : navigate(`/c/${encodeURIComponent(collectionId)}/l/${l.index}`))}
-                  className={`card relative p-4 text-left transition ${premium ? 'opacity-60 hover:border-pencil' : unlocked || selecting ? 'hover:border-pencil' : 'opacity-50 hover:border-pencil'} ${isSel && selecting ? '!border-blue ring-1 ring-blue' : ''}`}
+                  className={`card relative p-4 text-left transition ${premium ? 'opacity-60 hover:border-pencil' : unlocked || selecting ? 'hover:border-pencil' : 'opacity-50 hover:border-pencil'} ${isSel && selecting ? '!border-blue ring-1 ring-blue' : ''} ${lp?.bossPassed && !premium && !(isSel && selecting) ? (mastered ? '!border-gold/60 bg-gold-soft/40' : '!border-ok/60 bg-ok-soft/50') : ''}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="text-sm font-medium text-pencil">{t('level')}</div>
@@ -105,15 +108,19 @@ export function CollectionView({ collectionId }: { collectionId: string }) {
                     ) : selecting ? (
                       <span className={isSel ? 'text-blue' : 'text-pencil'}>{isSel ? <CheckSquare size={20} weight="fill" /> : <Square size={20} weight="bold" />}</span>
                     ) : mastered ? (
-                      <Crown size={20} weight="fill" className="text-gold" aria-label={t('levelMastered')} />
+                      <span className="flex items-center gap-1 text-sm font-semibold text-gold">
+                        <Crown size={18} weight="fill" aria-hidden /> {t('levelMastered')}
+                      </span>
                     ) : lp?.bossPassed ? (
-                      <SealCheck size={20} weight="fill" className="text-ok" aria-label={t('levelPassed')} />
+                      <span className="flex items-center gap-1 text-sm font-semibold text-ok">
+                        <SealCheck size={18} weight="fill" aria-hidden /> {t('levelPassed')}
+                      </span>
                     ) : !unlocked ? (
                       <Lock size={18} weight="bold" className="text-pencil" aria-label={t('locked')} />
                     ) : null}
                   </div>
                   <div className="hand text-[34px] font-bold leading-none text-blue">{l.index + 1}</div>
-                  <div className="mt-1 truncate text-sm text-pencil">{l.words.slice(0, 3).map((w) => w.lemma).join(', ')}…</div>
+                  <div className="mt-1 break-words text-sm text-pencil">{l.words.slice(0, 3).map((w) => w.lemma).join(', ')}…</div>
                   <div className="mt-3 flex gap-1">
                     {STAGES.map((s) => (
                       <span key={s.id} className={`h-1.5 flex-1 rounded-full ${lp?.stages[s.id]?.done ? (s.id === 'boss' ? 'bg-pen' : 'bg-blue') : 'bg-line'}`} />
@@ -165,7 +172,7 @@ export function WordBrowser({ words, mixed }: { words: Word[]; mixed?: boolean }
               </span>
               <div className="min-w-0 flex-1">
                 <GermanWord de={w.de} article={w.article} className="font-semibold" />
-                <div className="truncate text-sm text-pencil">{fullMeaning(w, lang)}</div>
+                <div className="text-sm text-pencil">{fullMeaning(w, lang)}</div>
               </div>
               <StateBadge state={memoryState(progress[w.id])} />
             </div>

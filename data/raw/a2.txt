@@ -5,7 +5,7 @@ Ahnung, die — suspicion, idea
 Ampel, die — traffic light(s)
 Angestellte, der — employee
 Angst, die — fear, anxiety
-Antwortbogen, der — questionnaire, answer sheet
+Antwortbogen, der — answer sheet, answer form
 Anzug, der — suit
 Apotheke, die — pharmacy, chemist's (shop), drugstore, dispensary
 Apparat, der — apparatus, device, machine, phone, camera
@@ -17,7 +17,7 @@ Auszubildende, der — trainee, apprentice
 Autor, der — author
 Autorin, die — author (female)
 Babysitter, der — babysitter
-Bäcker, der — baker, bakery
+Bäcker, der — baker
 Ball, der — ball
 Band, die — band
 Basketball, der — basketball
@@ -51,17 +51,17 @@ Ehepartner, der — spouse
 Einkaufszentrum, das — (shopping) mall, shopping centre
 Eis, das — ice, ice cream
 Englisch, das — English
-Enkel, der — grandchild (male)
-Enkelin, die — grandchild (female)
-Erdgeschoss, das — ground floor, ground level, first floor
+Enkel, der — grandson, grandchild (male)
+Enkelin, die — granddaughter, grandchild (female)
+Erdgeschoss, das — ground floor, ground level
 Erfahrung, die — experience
 Erlaubnis, die — permission, permit, authorization, leave
 Ermäßigung, die — reduction, discount, abatement
-Fach, das — compartment, subject, shelf, pocket, field
+Fach, das — subject, compartment, shelf, field
 Fahrplan, der — timetable, schedule
 Fan, der — fan, supporter
 Fenster, das — window
-Ferien, die — holiday, vacation
+Ferien, die — holidays (plural), vacation
 Fernseher, der — television, TV
 Fest, das — festival, celebration, feast, party
 Festival, das — festival
@@ -88,7 +88,7 @@ Gesicht, das — face
 Gesundheit, die — health
 Gewitter, das — thunderstorm, storm
 Gitarre, die — guitar
-Grippe, die — influenza, flu, cold
+Grippe, die — influenza, flu
 Hals, der — neck, throat
 Hamburger, der — hamburger
 Handtuch, das — towel
@@ -151,7 +151,7 @@ Latein, das — Latin
 Link, der — link
 Löffel, der — spoon, spoonful
 Lüge, die — lie
-Lust, die — desire, pleasure
+Lust, die — desire, inclination, pleasure
 Magen, der — stomach
 Mailbox, die — mailbox, voicemail
 Mal, das — time
@@ -226,7 +226,7 @@ Rentner, der — pensioner, senior (citizen), retired person
 Rentnerin, die — pensioner (female), senior (female)
 Rest, der — rest, remainder, remains, leftover(s)
 Rezept, das — recipe, prescription, remedy, formula
-Rind, das — cow, cattle, beef
+Rind, das — cattle, beef, ox
 Ring, der — ring
 Rock, der — skirt, rock (music)
 Rose, die — rose
@@ -262,7 +262,7 @@ Spiel, das — game, match, play
 Sportplatz, der — sports field, sports ground, playing field
 Sprechstunde, die — office hours, consultation hours
 Stadtplan, der — map, street map, city map
-Star, der — star, starling
+Star, der — celebrity, star, starling
 Stiefel, der — boot
 Stift, der — pen, pencil, peg, tack, pin
 Stipendium, das — scholarship, grant, stipend, bursary
@@ -278,7 +278,7 @@ Süßigkeit, die — sweet, candy, goody
 T-Shirt, das — T-shirt
 Tablet, das — tablet (computer)
 Tablette, die — tablet, pill
-Tafel, die — board, blackboard, table
+Tafel, die — board, blackboard, chart, bar of chocolate
 Tante, die — aunt
 Taschengeld, das — pocket money, allowance
 Tasse, die — cup, mug
@@ -332,8 +332,8 @@ Zahn, der — tooth
 Zeitschrift, die — magazine, journal
 Zelt, das — tent
 Zentrum, das — centre, center
-Zettel, der — piece of paper, note, receipt
-Zeugnis, das — report, certificate, testimony, testimonial
+Zettel, der — piece of paper, slip, note
+Zeugnis, das — certificate, school report, testimonial
 Ziel, das — destination, goal, aim, target
 Zirkus, der — circus, fuss
 Zitrone, die — lemon
@@ -370,7 +370,7 @@ eigentlich — actual, real
 einverstanden — in agreement, agreed, agreeable, okay
 einzeln — individual, single, separate, lone
 eng — narrow, tight, close
-erkältet — with a cold, to have a cold
+erkältet — with a cold, having a cold
 fantastisch — fantastic, terrific, awesome, fanciful
 faul — lazy, rotten, foul
 fett — fat, fatty, rich, bold
@@ -395,9 +395,9 @@ heiß — hot
 intelligent — intelligent
 interessant — interesting
 kalt — cold
-klug — clever, smart, wise
+klug — clever, smart, intelligent, wise
 komisch — funny, comical, strange, weird
-kostenlos — free, free (of charge), gratis, freebie
+kostenlos — free, free of charge, gratis
 kühl — cool, chilly
 langweilig — boring, dull
 leer — empty, blank, vacant
@@ -448,7 +448,7 @@ total — total, complete
 traurig — sad
 trocken — dry
 typisch — typical, characteristic (of)
-verschieden — different, diverse, various, diverse, several
+verschieden — different, diverse, various, several
 voll — full
 vorsichtig — cautious, careful
 wach — awake
@@ -475,13 +475,13 @@ darauf, drauf — on it, to it, on that
 darüber, drüber — above it, about it
 deshalb — for that reason, therefore, because of this, that's why
 dienstags — (on) Tuesdays
-doch — however, still, nevertheless, after all
+doch — however, still, yes (to a negative question), nevertheless, after all
 donnerstags — (on) Thursdays
 dreimal — three times, triply, thrice
 drinnen — inside, indoors
 drittens — thirdly
 drüben — over there
-egal — no matter, irrelevant, identical
+egal — all the same, doesn't matter, no matter, irrelevant
 eigentlich — actually, in fact, technically, really
 endlich — finally, at last, eventually
 erst — first, only, not until
@@ -492,7 +492,7 @@ freitags — (on) Fridays
 ganz — very, completely, entirely, totally, quite
 genug — enough
 getrennt — separately, apart
-her — from sth, ago, in terms of
+her — toward the speaker, from sth, ago
 heraus — out
 herein, rein — in
 hin — there, towards
@@ -516,9 +516,9 @@ online — online
 rund — around, about, approximately
 samstags — (on) Saturdays
 selbst — even, by oneself
-sogar — even, actually
+sogar — even, indeed, in fact
 sonntags — on Sundays
-sonst — otherwise
+sonst — otherwise, else
 tagsüber — during the day, by day
 überall — everywhere, anywhere
 übermorgen — the day after tomorrow
@@ -559,7 +559,7 @@ auspacken — to unpack
 ausruhen — to rest, to have a rest, to take a rest, to relax
 aussprechen — to pronounce, to express
 austauschen — to exchange, to replace, to swap, to substitute, to share
-austragen — to deregister, to deliver sth, to hold sth, to carry to term
+austragen — to deliver (mail), to hold (a contest), to carry to term, to deregister
 backen — to bake
 basteln — to do handicrafts, to work on, to tinker, to make (with one's hands)
 bauen — to build, to construct
@@ -592,7 +592,7 @@ husten — to cough
 informieren — to inform
 interessieren — to interest
 joggen — to jog
-klappen — to fold, to go as planned, to work out
+klappen — to work out, to go as planned, to fold
 kontrollieren — to check, to control
 kündigen — to terminate, to cancel, to quit
 lassen — to let, to allow, to leave
@@ -629,14 +629,14 @@ schimpfen — to scold, to bluster, to rant, to grumble
 schneiden — to cut
 schneien — to snow
 setzen — to set, to place, to put
-(sich) ärgern — to annoy, to make angry
+(sich) ärgern — to annoy, to get annoyed, to be angry
 sich bedanken — to thank, to say thanks, to say thank you
 sich beeilen — to hurry (up)
 sich beschweren — to complain
 sich bewerben — to apply
 sich erinnern — to remember, to recall
 sich interessieren — to be interested in
-sich setzen — to sit down, to take seat, to settle
+sich setzen — to sit down, to take a seat, to settle
 sich umziehen — to change (clothes), to get changed
 sich unterhalten — to talk, to chat, to have a chat, to converse
 sich verabreden — to make an appointment, to arrange to meet, to make a date
@@ -657,7 +657,7 @@ träumen — to dream
 üben — to practise, to practice, to exercise
 übersetzen — to translate
 umsteigen — to change, to switch
-unternehmen — to do, to undertake, to take action, to take steps
+unternehmen — to undertake, to take action, to do, to take steps
 untersuchen — to examine, to investigate, to check
 verbieten — to forbid, to prohibit
 vereinbaren — to agree, to arrange
@@ -667,7 +667,7 @@ verletzen — to injure, to violate, to offend, to hurt, to harm
 verlieren — to lose
 verpassen — to miss, to miss out on
 verreisen — to travel, to go away, to go on a trip
-verschieben — to move, to relocate, to postpone, to reschedule
+verschieben — to postpone, to move, to reschedule, to relocate
 versuchen — to try, to attempt
 vorbereiten — to prepare
 wählen — to choose, to select, to elect, to vote, to dial

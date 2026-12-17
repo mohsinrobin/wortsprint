@@ -4,6 +4,7 @@ import type { Collection, LevelProgress, Profile, QuestionKind, Settings, StageI
 import type { ParsedEntry } from '../data/parse';
 import { slugify } from '../data/parse';
 import * as db from '../store/db';
+import { repaired } from './clean';
 import { applyOutcome, emptyProgress, memoryState, type Outcome } from '../engine/srs';
 import { applySessionToLevel, buildLevels, checkMastery, emptyLevelProgress, evaluateBoss } from '../engine/levels';
 import type { SessionMode, SessionSummary } from '../engine/session';
@@ -29,9 +30,10 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoal: DEFAULT_DAILY_GOAL,
   onboarded: false,
   startList: 'a1',
-  speakWords: false,
+  speakWords: true,
   levelOrder: 'open',
   noTimer: false,
+  premiumWelcomeSeen: false,
 };
 
 const EMPTY_PROFILE: Profile = {
@@ -112,8 +114,9 @@ interface State {
   startPlay: (config: PlayConfig) => void;
 
   updateSettings: (patch: Partial<Settings>) => void;
-  exportBackup: () => string;
-  importBackup: (json: string) => Promise<void>;
+  exportProgress: () => string;
+  /** Replaces this device's progress with a file from exportProgress; throws 'not-a-progress-file'. */
+  importProgress: (json: string) => Promise<void>;
   resetProgress: () => Promise<void>;
 }
 
@@ -137,14 +140,6 @@ if (typeof document !== 'undefined') {
   // Phones rarely fire "unload"; hidden is the last moment that reliably runs.
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flushSaves());
   window.addEventListener('pagehide', flushSaves);
-}
-
-function mergeBundledSituations(stored: Word[], fresh: Word[]): Word[] {
-  const byId = new Map(fresh.map((w) => [w.id, w]));
-  return stored.map((w) => {
-    const f = byId.get(w.id);
-    return f?.situations?.length && !w.situations?.length ? { ...w, situations: f.situations } : w;
-  });
 }
 
 function uid(prefix: string) {
@@ -228,28 +223,32 @@ export const useStore = create<State>((set, get) => {
           await db.saveWords(b.id, words[b.id]);
           await db.saveCollections(collections);
         }
-        // Newer bundle (e.g. more situations): merge without touching edits.
+        // Newer bundle: it replaces the stored words, so content fixes reach every device.
+        // Learners cannot edit words (decision 0007), and progress is keyed by word id and
+        // level index, which the frozen order keeps valid (decision 0012).
         for (const b of bundles) {
           if (!words[b.id] || versions[b.id] === b.version) continue;
           // A failed download keeps the old version number, so the next start tries again.
           const fresh = await db.fetchBundle(b.id).catch(() => null);
           if (!fresh) continue;
-          words[b.id] = mergeBundledSituations(words[b.id], fresh);
+          words[b.id] = fresh;
           versions[b.id] = b.version;
           await db.saveWords(b.id, words[b.id]);
         }
       }
       await db.saveBundleVersions(versions);
-      // Bundled descriptions can't be edited by the user, so keep them current.
+      // Bundled names and descriptions can't be edited by the user, so keep them current.
       let renamed = false;
       collections = collections.map((c) => {
-        const d = c.bundled ? bundles.find((b) => b.id === c.id)?.description : undefined;
-        if (d === undefined || d === c.description) return c;
+        const b = c.bundled ? bundles.find((x) => x.id === c.id) : undefined;
+        if (!b || (b.name === c.name && b.description === c.description)) return c;
         renamed = true;
-        return { ...c, description: d };
+        return { ...c, name: b.name, description: b.description };
       });
       if (renamed) await db.saveCollections(collections);
-      const settings = { ...DEFAULT_SETTINGS, ...snap.settings, timers: { ...DEFAULT_SETTINGS.timers, ...snap.settings?.timers } };
+      const settings = { ...repaired(snap.settings, DEFAULT_SETTINGS), timers: repaired(snap.settings?.timers, DEFAULT_SETTINGS.timers) };
+      // The difficulty picks a timer table; an unknown one would leave every timer empty.
+      if (!Object.prototype.hasOwnProperty.call(DIFFICULTY_TIMERS, settings.difficulty)) settings.difficulty = DEFAULT_SETTINGS.difficulty;
       // English only for now; other interface and meaning languages come later.
       settings.uiLang = 'en';
       settings.meaningLang = 'en';
@@ -266,7 +265,7 @@ export const useStore = create<State>((set, get) => {
         await Promise.all([db.saveProgress(demo.progress), db.saveLevels(demo.levels), db.saveProfile(demo.profile), db.saveChallenges(demo.challenges)]);
       }
       // A Joker covers a day missed since the last visit, before the streak is shown.
-      const saved = { ...EMPTY_PROFILE, ...snap.profile };
+      const saved = repaired(snap.profile, EMPTY_PROFILE);
       const profile = applyJokers(saved, Date.now());
       if (profile !== saved) await db.saveProfile(profile);
       set({
@@ -453,38 +452,29 @@ export const useStore = create<State>((set, get) => {
       persist.settings();
     },
 
-    exportBackup() {
+    exportProgress() {
       const s = get();
-      return JSON.stringify(
-        {
-          app: 'wortsprint',
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          collections: s.collections,
-          words: s.words,
-          progress: s.progress,
-          levels: s.levels,
-          settings: s.settings,
-          profile: s.profile,
-        },
-        null,
-        1,
-      );
+      // Progress only: the words come from the bundle, and a licence stays with its browser.
+      return JSON.stringify({ app: 'wortsprint', kind: 'progress', version: 2, exportedAt: new Date().toISOString(), progress: s.progress, levels: s.levels, challenges: s.challenges, settings: s.settings, profile: s.profile });
     },
 
-    async importBackup(json) {
-      const data = JSON.parse(json);
-      if (data?.app !== 'wortsprint' || !Array.isArray(data.collections) || typeof data.words !== 'object') {
-        throw new Error('This file is not a WortSprint backup.');
+    async importProgress(json) {
+      let data: Record<string, unknown> | null = null;
+      try {
+        data = JSON.parse(json);
+      } catch {
+        // handled below
       }
-      await db.clearAll();
-      for (const c of data.collections as Collection[]) await db.saveWords(c.id, data.words[c.id] ?? []);
-      await db.saveCollections(data.collections);
-      await db.saveProgress(data.progress ?? {});
-      await db.saveLevels(data.levels ?? {});
-      await db.saveSettings({ ...DEFAULT_SETTINGS, ...data.settings });
-      await db.saveProfile({ ...EMPTY_PROFILE, ...data.profile });
-      await db.saveBundleVersions({});
+      const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+      if (!isObj(data) || data.app !== 'wortsprint' || data.kind !== 'progress' || !isObj(data.progress)) throw new Error('not-a-progress-file');
+      // Saved as given; loadSnapshot drops damaged records when init() reads them back.
+      await Promise.all([
+        db.saveProgress(data.progress as Record<string, WordProgress>),
+        db.saveLevels((isObj(data.levels) ? data.levels : {}) as Record<string, LevelProgress>),
+        db.saveChallenges((isObj(data.challenges) ? data.challenges : {}) as Record<string, ChallengeResult>),
+        db.saveProfile({ ...EMPTY_PROFILE, ...(isObj(data.profile) ? data.profile : {}) } as Profile),
+        ...(isObj(data.settings) ? [db.saveSettings({ ...get().settings, ...data.settings } as Settings)] : []),
+      ]);
       await get().init();
     },
 
